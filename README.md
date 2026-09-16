@@ -57,3 +57,55 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+
+# Versão PT-BR:
+
+## Frontend - Angular
+
+# Requisitos
+
+Node.js 18+
+
+Angular CLI
+
+# Instalação
+
+```bash
+cd frontend
+npm install
+```
+#Execução
+
+```bash
+ng serve
+
+A aplicação estará disponível em http://localhost:4200.
+```
+#Estrutura
+
+```bash
+src/app/service → serviços (ex: curso.service.ts)
+
+src/app/components → componentes (ex: cursos.component.ts)
+```
+#Configuração
+
+```bash
+Arquivo src/environments/environment.ts:
+
+export const environment = {
+  production: false,
+  apiUrl: 'http://localhost:8080'
+};
+```
+#Comandos úteis
+
+```bash
+ng build → gerar build de produção
+
+ng lint → verificar estilo de código
+```
+#Observações
+
+--Proxy opcional para evitar CORS em dev (proxy.conf.json)
