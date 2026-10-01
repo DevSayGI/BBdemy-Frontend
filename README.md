@@ -139,12 +139,16 @@ Adicionar .gitignore para backend e frontend.
 # Links Úteis
 
 Quarkus Documentation
+https://quarkus.io/guides/
 
 MongoDB Documentation
+https://www.mongodb.com/pt-br/docs/
 
 Angular Documentation
+https://angular.dev/
 
 Node.js Documentation
+https://nodejs.org/docs/latest/api/
 
 Com este guia, o time pode preparar o ambiente de desenvolvimento em Windows, macOS ou Linux e iniciar o trabalho no repositório com segurança e boas práticas.
 
