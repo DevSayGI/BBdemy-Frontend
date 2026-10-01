@@ -104,6 +104,51 @@ export const environment = {
 ```bash
 ng build → gerar build de produção
 
+# Configurar Frontend Angular
+
+Entrar na pasta frontend:
+
+```bash
+cd frontend
+npm install
+ng serve
+```
+
+# Configurar src/environments/environment.ts:
+
+```bash
+export const environment = {
+  production: false,
+  apiUrl: 'http://localhost:8080'
+};
+
+Rodar em http://localhost:4200.
+```
+# Boas Práticas de Versionamento
+
+Usar Conventional Commits (feat:, fix:, chore:).
+
+Criar branches por feature (feature/nome).
+
+PRs revisados antes de merge.
+
+Nunca versionar credenciais ou .env.
+
+Adicionar .gitignore para backend e frontend.
+
+# Links Úteis
+
+Quarkus Documentation
+
+MongoDB Documentation
+
+Angular Documentation
+
+Node.js Documentation
+
+Com este guia, o time pode preparar o ambiente de desenvolvimento em Windows, macOS ou Linux e iniciar o trabalho no repositório com segurança e boas práticas.
+
+
 ng lint → verificar estilo de código
 ```
 #Observações
