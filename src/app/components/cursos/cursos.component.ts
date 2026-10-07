@@ -4,8 +4,8 @@ import { CursoService, Curso } from '../../service/curso.service';
 
 @Component({
   selector: 'app-cursos',
-  templateUrl: './cursos.components.html',
-  styleUrls: ['./cursos.components.css']
+  templateUrl: './cursos.component.html',
+  styleUrls: ['./cursos.component.css']
 })
 export class CursosComponent implements OnInit {
   cursos: Curso[] = [];

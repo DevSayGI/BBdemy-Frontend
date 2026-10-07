@@ -1,0 +1,20 @@
+<!-- Exibe mensagem de carregamento enquanto os dados são buscados -->
+<div *ngIf="carregando">Carregando...</div>
+
+<!-- Formulário para edição do perfil, exibido quando não está carregando -->
+<form [formGroup]="perfilForm" (ngSubmit)="salvar()" *ngIf="!carregando">
+  <label>Nome:</label>
+  <input formControlName="nome" />
+
+  <label>Email:</label>
+  <!-- Campo de email desabilitado para evitar edição -->
+  <input formControlName="email" disabled />
+
+  <label>Pontos:</label>
+  <input formControlName="pontos" type="number" />
+
+  <button type="submit">Salvar</button>
+</form>
+
+<!-- Exibe mensagem de feedback para o usuário -->
+<div *ngIf="mensagem">{{ mensagem }}</div>

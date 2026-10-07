@@ -11,17 +11,3 @@
     }
   ]
 }
-
-{
-  "printWidth": 100,
-  "singleQuote": true,
-  "overrides": [
-    {
-      "files": "*.html",
-      "options": {
-        "parser": "angular"
-      }
-    }
-  ]
-}
->>>>>>> 3a16a21 (initial commit)
