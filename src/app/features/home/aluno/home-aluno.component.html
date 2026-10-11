@@ -1,0 +1,81 @@
+<section class="container pagina">
+  <div class="banner">
+    <div>
+      <span class="chip">Trilha em destaque</span>
+      <h2>Impulsione sua carreira: aprenda Python no BBdemy</h2>
+      <a class="btn btn-destaque" routerLink="/aluno/catalogo">Explorar catálogo</a>
+    </div>
+  </div>
+
+  <div class="saudacao">
+    <span class="avatar" aria-hidden="true">{{ primeiroNome().charAt(0) }}</span>
+    <div>
+      <h1>Bem-vindo de volta, {{ primeiroNome() }}</h1>
+      <p>Continue de onde parou ou descubra algo novo.</p>
+    </div>
+  </div>
+
+  <nav class="atalhos" aria-label="Atalhos">
+    <a class="card atalho" routerLink="/aluno/meus-cursos">
+      <strong>Meus cursos</strong><span>Todos os cursos em que você está inscrito</span>
+    </a>
+    <a class="card atalho" routerLink="/aluno/catalogo">
+      <strong>Catálogo de cursos</strong><span>Encontre novos conteúdos para sua trilha</span>
+    </a>
+    <a class="card atalho" routerLink="/aluno/acompanhamento">
+      <strong>Meu progresso</strong><span>Acompanhe seu aprendizado e certificados</span>
+    </a>
+  </nav>
+
+  <section class="secao" aria-labelledby="titulo-andamento">
+    <div class="secao-cabecalho">
+      <h2 id="titulo-andamento">Minhas trilhas em andamento</h2>
+      <a class="btn btn-texto" routerLink="/aluno/meus-cursos">Ver todos</a>
+    </div>
+
+    @let e = estado();
+    @if (e.carregando) {
+      <p class="vazio">Carregando seus cursos…</p>
+    } @else if (e.cursos === null) {
+      <div class="alerta alerta-erro" role="alert">
+        Não foi possível carregar seus cursos agora. Tente novamente mais tarde.
+      </div>
+    } @else if (e.cursos.length === 0) {
+      <div class="card vazio">
+        <p>Você ainda não iniciou nenhum curso.</p>
+        <a class="btn btn-primario" routerLink="/aluno/catalogo">Ver catálogo</a>
+      </div>
+    } @else {
+      <ul class="grade">
+        @for (curso of e.cursos; track curso.id; let i = $index) {
+          <li class="card curso">
+            <div class="capa capa-{{ (i % 3) + 1 }}">{{ curso.titulo }}</div>
+            <h3>{{ curso.titulo }}</h3>
+            <div class="progresso">
+              <div
+                class="barra-progresso"
+                role="progressbar"
+                [attr.aria-valuenow]="curso.progresso"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-label]="'Progresso em ' + curso.titulo"
+              >
+                <span [style.width.%]="curso.progresso"></span>
+              </div>
+              <small>{{ curso.progresso }}%</small>
+            </div>
+            <div class="meta">
+              <span class="chip">{{ curso.categoria }}</span>
+              @if (curso.avaliacaoMedia) {
+                <span class="chip chip-neutro">★ {{ curso.avaliacaoMedia }}</span>
+              }
+            </div>
+            <a class="btn btn-primario btn-sm" [routerLink]="['/aluno/cursos', curso.id]"
+              >Continuar</a
+            >
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</section>

@@ -1,1 +1,363 @@
-/* You can add global styles to this file, and also import other style files */
+/* ============================================================
+   BBdemy — tokens e estilos globais (fonte: "BBdemmy style guide" no Figma)
+   ============================================================ */
+:root {
+  /* Paleta principal e neutros */
+  --cor-azul: #465eff; /* marca, links, ações e foco */
+  --cor-amarelo: #fdfc30; /* navegação, destaque e CTA */
+  --cor-azul-profundo: #3433bd; /* rodapés e superfícies densas */
+  --cor-fundo: #edecf2; /* canvas das experiências */
+  --cor-branco: #ffffff;
+  --cor-texto: #20201e;
+  --cor-texto-2: #656579;
+  --cor-borda: #d8d8e5;
+
+  /* Acentos semânticos */
+  --cor-ciano: #53dcfc; /* progresso */
+  --cor-sucesso: #21a574; /* concluído */
+  --cor-aviso: #d97706; /* pendência */
+  --cor-erro: #c6403d; /* rejeição */
+  --sup-info: #eef0ff;
+  --sup-destaque: #fffedb;
+  --sup-sucesso: #e7f7f1;
+  --sup-aviso: #fff4d8;
+  --sup-erro: #fbeceb;
+
+  --fonte-titulo: 'Lexend Deca', 'Inter', system-ui, sans-serif;
+  --fonte: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --raio-input: 6px;
+  --raio-chip: 12px;
+  --raio-card: 20px;
+  --raio-pilula: 999px;
+  --sombra: 0 4px 16px rgba(32, 32, 30, 0.08);
+  --sombra-forte: 0 8px 28px rgba(52, 51, 189, 0.16);
+  --largura-max: 1200px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--fonte);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fonte-titulo);
+  margin: 0;
+  line-height: 1.2;
+}
+p {
+  margin: 0;
+}
+a {
+  color: var(--cor-azul);
+}
+img {
+  max-width: 100%;
+  display: block;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cor-azul);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--largura-max);
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Botões ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 20px;
+  border: 2px solid transparent;
+  border-radius: var(--raio-pilula);
+  font: 700 0.9375rem/1 var(--fonte);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background-color 0.12s ease;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--sombra);
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.btn-sm {
+  min-height: 32px;
+  padding: 6px 14px;
+  font-size: 0.8125rem;
+}
+.btn-bloco {
+  width: 100%;
+}
+.btn-primario {
+  background: var(--cor-azul);
+  color: var(--cor-branco);
+}
+.btn-destaque {
+  background: var(--cor-amarelo);
+  color: var(--cor-azul-profundo);
+}
+.btn-contorno {
+  background: var(--cor-branco);
+  color: var(--cor-azul);
+  border-color: var(--cor-azul);
+}
+.btn-ciano {
+  background: var(--cor-ciano);
+  color: var(--cor-azul-profundo);
+}
+.btn-sucesso {
+  background: var(--cor-sucesso);
+  color: var(--cor-branco);
+}
+.btn-erro {
+  background: var(--cor-erro);
+  color: var(--cor-branco);
+}
+.btn-texto {
+  background: transparent;
+  color: var(--cor-azul);
+  padding-inline: 8px;
+}
+
+/* ---------- Cards e chips ---------- */
+.card {
+  background: var(--cor-branco);
+  border-radius: var(--raio-card);
+  box-shadow: var(--sombra);
+  padding: 24px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--raio-pilula);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--sup-info);
+  color: var(--cor-azul);
+}
+.chip-sucesso {
+  background: var(--sup-sucesso);
+  color: var(--cor-sucesso);
+}
+.chip-aviso {
+  background: var(--sup-aviso);
+  color: var(--cor-aviso);
+}
+.chip-erro {
+  background: var(--sup-erro);
+  color: var(--cor-erro);
+}
+.chip-neutro {
+  background: var(--cor-borda);
+  color: var(--cor-texto-2);
+}
+
+/* ---------- Formulários ---------- */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.campo label {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--cor-borda);
+  border-radius: var(--raio-input);
+  font: inherit;
+  color: var(--cor-texto);
+  background: var(--cor-branco);
+}
+.input:focus {
+  outline: none;
+  border-color: var(--cor-azul);
+  box-shadow: 0 0 0 3px var(--sup-info);
+}
+.input.invalido {
+  border-color: var(--cor-erro);
+}
+.erro-campo {
+  color: var(--cor-erro);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* ---------- Alertas ---------- */
+.alerta {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.alerta-erro {
+  background: var(--sup-erro);
+  color: var(--cor-erro);
+}
+.alerta-aviso {
+  background: var(--sup-aviso);
+  color: #92400e;
+}
+.alerta-sucesso {
+  background: var(--sup-sucesso);
+  color: #13694a;
+}
+.alerta-info {
+  background: var(--sup-info);
+  color: var(--cor-azul-profundo);
+}
+
+/* ---------- Página ---------- */
+.pagina {
+  padding-block: 40px 64px;
+}
+.saudacao {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 40px;
+}
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--cor-azul);
+  color: var(--cor-amarelo);
+  font: 700 1.75rem/1 var(--fonte-titulo);
+}
+.saudacao h1 {
+  color: var(--cor-azul);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+.saudacao p {
+  color: var(--cor-azul);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  margin-top: 4px;
+}
+
+.secao {
+  margin-top: 40px;
+}
+.secao-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.secao-cabecalho h2 {
+  color: var(--cor-azul);
+  font-size: 1.375rem;
+}
+
+.vazio {
+  text-align: center;
+  color: var(--cor-texto-2);
+  padding: 32px;
+}
+
+.barra-progresso {
+  height: 8px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-borda);
+  overflow: hidden;
+}
+.barra-progresso > span {
+  display: block;
+  height: 100%;
+  background: var(--cor-ciano);
+  border-radius: inherit;
+}
+
+/* Capa de curso gerada (até termos imagens reais vindas do backend) */
+.capa {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--cor-azul-profundo), var(--cor-azul));
+  color: var(--cor-branco);
+  text-align: center;
+  padding: 12px;
+  font: 700 0.9375rem/1.25 var(--fonte-titulo);
+}
+.capa::after {
+  content: '';
+  position: absolute;
+  inset: auto -20% -60% auto;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(253, 252, 48, 0.22);
+}
+.capa-1 {
+  background: linear-gradient(135deg, #0f172a, var(--cor-azul));
+}
+.capa-2 {
+  background: linear-gradient(135deg, var(--cor-azul-profundo), #0ea5b7);
+}
+.capa-3 {
+  background: linear-gradient(135deg, #1e3a8a, var(--cor-sucesso));
+}

@@ -1,0 +1,111 @@
+.banner {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 40px;
+  padding: 40px;
+  border-radius: 28px;
+  background: linear-gradient(120deg, var(--cor-azul-profundo), var(--cor-azul));
+  color: var(--cor-branco);
+}
+.banner::after {
+  content: '';
+  position: absolute;
+  right: -60px;
+  bottom: -120px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: rgba(253, 252, 48, 0.25);
+}
+.banner > div {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  max-width: 560px;
+}
+.banner .chip {
+  background: var(--cor-amarelo);
+  color: var(--cor-azul-profundo);
+}
+.banner h2 {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  color: var(--cor-amarelo);
+}
+
+.atalhos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+.atalho {
+  display: grid;
+  gap: 4px;
+  padding: 20px;
+  text-decoration: none;
+  color: var(--cor-texto);
+  border: 2px solid transparent;
+}
+.atalho:hover {
+  border-color: var(--cor-azul);
+}
+.atalho strong {
+  color: var(--cor-azul);
+  font-size: 1.0625rem;
+}
+.atalho span {
+  color: var(--cor-texto-2);
+  font-size: 0.875rem;
+}
+
+.grade {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+}
+.curso {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+.curso h3 {
+  font: 600 1.0625rem/1.3 var(--fonte);
+  color: var(--cor-azul);
+}
+.progresso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.progresso .barra-progresso {
+  flex: 1;
+}
+.progresso small {
+  font-weight: 700;
+  color: var(--cor-azul);
+}
+.meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.curso .btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+.vazio {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+}
+
+@media (max-width: 600px) {
+  .banner {
+    padding: 28px 24px;
+  }
+}

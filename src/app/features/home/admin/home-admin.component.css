@@ -1,0 +1,83 @@
+.painel {
+  display: grid;
+  gap: 20px;
+}
+.painel h2,
+.busca label {
+  color: var(--cor-azul);
+}
+.painel h2 {
+  font-size: 1.375rem;
+}
+
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+.indicador {
+  display: grid;
+  gap: 6px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--cor-azul);
+  color: var(--cor-branco);
+  text-decoration: none;
+}
+a.indicador:hover {
+  background: var(--cor-azul-profundo);
+}
+.indicador span {
+  font-size: 0.875rem;
+  opacity: 0.9;
+}
+.indicador strong {
+  font: 700 2rem/1 var(--fonte-titulo);
+  color: var(--cor-amarelo);
+}
+
+.fila {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 20px;
+}
+.pendente {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 20px;
+}
+.pendente h3 {
+  font: 600 1.0625rem/1.3 var(--fonte);
+}
+.pendente p {
+  color: var(--cor-texto-2);
+  font-size: 0.875rem;
+}
+
+.busca {
+  display: grid;
+  gap: 10px;
+}
+.busca label {
+  font-weight: 600;
+}
+.busca-linha {
+  display: flex;
+  gap: 12px;
+}
+.busca-linha .input {
+  flex: 1;
+}
+
+@media (max-width: 520px) {
+  .fila {
+    grid-template-columns: 1fr;
+  }
+  .busca-linha {
+    flex-direction: column;
+  }
+}
