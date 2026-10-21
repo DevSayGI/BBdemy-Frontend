@@ -37,7 +37,7 @@ export const routes: Routes = [
             path: 'catalogo',
             title: 'Catálogo | BBdemy',
             loadComponent: () =>
-              import('./components/cursos/cursos.components').then((m) => m.CursosComponent),
+              import('./features/catalogo/catalogo.component').then((m) => m.CatalogoComponent),
           },
           {
             path: 'meus-cursos',

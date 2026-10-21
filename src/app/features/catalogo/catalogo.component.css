@@ -1,0 +1,60 @@
+.cabecalho h1 {
+  color: var(--cor-azul);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+.cabecalho p {
+  color: var(--cor-texto-2);
+  margin-top: 4px;
+}
+.contagem {
+  margin: 20px 0 16px;
+  color: var(--cor-texto-2);
+  font-size: 0.875rem;
+}
+.erro {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.grade {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+.curso {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+.curso h2 {
+  font: 600 1.0625rem/1.3 var(--fonte);
+  color: var(--cor-azul);
+}
+.descricao {
+  color: var(--cor-texto-2);
+  font-size: 0.875rem;
+  /* mostra no máximo 3 linhas e corta o resto com "…" */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.curso .btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+.vazio {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+}
