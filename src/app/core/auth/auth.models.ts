@@ -19,6 +19,12 @@ export interface LoginResponse {
   usuario: Usuario;
 }
 
+export interface TokenResponse {
+  accessToken: string;
+  tipo: string;
+  expiraEmSegundos: number;
+}
+
 export interface Sessao {
   token: string;
   usuario: Usuario;

@@ -2,7 +2,7 @@ import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, map } from 'rxjs';
+import { Observable, map, switchMap } from 'rxjs';
 
 import { API_URL, SSO_URL, USE_MOCK_API } from '../api.config';
 import { MockAuthApi } from '../mock/mock-auth.api';
@@ -16,6 +16,7 @@ import {
 } from './auth.models';
 import { expiracaoDoToken, tokenExpirado } from './jwt';
 import { SessionStorageService } from './session-storage.service';
+import { TokenResponse } from './auth.models';
 
 export type MotivoSaida = 'logout' | 'sessao-expirada';
 
@@ -50,15 +51,40 @@ export class AuthService {
   }
 
   login(credenciais: LoginRequest): Observable<Usuario> {
-    const requisicao$ = USE_MOCK_API
-      ? this.mockApi.login(credenciais)
-      : this.http.post<LoginResponse>(`${API_URL}/auth/login`, credenciais);
-
-    return requisicao$.pipe(
+  if (USE_MOCK_API) {
+    return this.mockApi.login(credenciais).pipe(
       map((resposta) => {
-        this.iniciarSessao({ token: resposta.token, usuario: resposta.usuario }, true);
+        this.iniciarSessao(
+          { token: resposta.token, usuario: resposta.usuario },
+          true,
+        );
         return resposta.usuario;
       }),
+    );
+  }
+
+  return this.http
+    .post<TokenResponse>(`${API_URL}/auth/login`, credenciais)
+    .pipe(
+      switchMap((resposta) =>
+        this.http
+          .get<Usuario>(`${API_URL}/auth/me`, {
+            headers: {
+              Authorization: `${resposta.tipo} ${resposta.accessToken}`,
+            },
+          })
+          .pipe(
+            map((usuario) => {
+              const sessao: Sessao = {
+                token: resposta.accessToken,
+                usuario,
+              };
+
+              this.iniciarSessao(sessao, true);
+              return usuario;
+            }),
+          ),
+      ),
     );
   }
 
