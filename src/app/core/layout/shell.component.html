@@ -1,0 +1,39 @@
+<header class="topo">
+  <nav class="container topo-conteudo" aria-label="Navegação principal">
+    <a class="logo" [routerLink]="home()">BBdemy</a>
+
+    <ul class="menu">
+      @for (item of menu(); track item.rota) {
+        <li>
+          <a
+            [routerLink]="item.rota"
+            routerLinkActive="ativo"
+            [routerLinkActiveOptions]="{ exact: !!item.exato }"
+            ariaCurrentWhenActive="page"
+            >{{ item.rotulo }}</a
+          >
+        </li>
+      }
+    </ul>
+
+    <div class="usuario">
+      <span class="usuario-avatar" aria-hidden="true">{{ inicial() }}</span>
+      <span class="usuario-info">
+        <strong>{{ usuario()?.nome }}</strong>
+        <small>{{ nomePerfil() }}</small>
+      </span>
+      <button type="button" class="btn btn-contorno btn-sm" (click)="sair()">Sair</button>
+    </div>
+  </nav>
+</header>
+
+<main id="conteudo">
+  <router-outlet />
+</main>
+
+<footer class="rodape">
+  <div class="container rodape-conteudo">
+    <span>BBdemy · Plataforma interna de aprendizagem</span>
+    <span>Precisa de ajuda? Fale com a Central de Atendimento.</span>
+  </div>
+</footer>

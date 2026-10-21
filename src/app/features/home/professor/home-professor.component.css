@@ -1,0 +1,56 @@
+.saudacao {
+  flex-wrap: wrap;
+}
+.novo {
+  margin-left: auto;
+}
+.secao:first-of-type {
+  margin-top: 0;
+}
+
+.curso {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 16px;
+}
+.info {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.info h3 {
+  font: 600 1.125rem/1.3 var(--fonte);
+  color: var(--cor-azul);
+}
+.numeros {
+  color: var(--cor-texto-2);
+  font-size: 0.9375rem;
+}
+.numeros strong {
+  color: var(--cor-texto);
+}
+.numeros span {
+  margin-inline: 8px;
+}
+.acoes {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.vazio {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+}
+
+@media (max-width: 640px) {
+  .curso {
+    grid-template-columns: 1fr;
+  }
+  .novo {
+    margin-left: 0;
+  }
+}

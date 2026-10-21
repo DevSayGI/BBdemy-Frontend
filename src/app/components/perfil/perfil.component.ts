@@ -1,11 +1,16 @@
- import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
-import { PerfilService } from './perfil.service';
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { PerfilService } from '../service/perfil.service';
 
 @Component({
   selector: 'app-perfil',
-  templateUrl: './perfil.component.html'
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  templateUrl: './perfil.component.html',
+  styleUrls: ['./perfil.component.css']
 })
+
 export class PerfilComponent implements OnInit {
   perfilForm!: FormGroup; // FormGroup que representa o formulário do perfil
   carregando = false; // Flag para indicar estado de carregamento
@@ -28,7 +33,7 @@ export class PerfilComponent implements OnInit {
   carregarPerfil(): void {
     this.carregando = true; // Sinaliza que o carregamento começou
     this.perfilService.getPerfil().subscribe({
-      next: (perfil) => {
+      next: (perfil : any) => {
         this.perfilForm.patchValue(perfil); // Atualiza o formulário com os dados recebidos
         this.carregando = false; // Finaliza o estado de carregamento
       },

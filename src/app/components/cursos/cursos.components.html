@@ -1,0 +1,15 @@
+<div class="container">
+  <h2>Lista de Cursos</h2>
+
+ <ul>
+    @for (curso of cursos; track $index) {
+      <li>
+        <strong>{{ curso.titulo }}</strong> - {{ curso.categoria }}
+      </li>
+    }
+  </ul>
+
+  @if (cursos.length === 0) {
+    <p>Nenhum curso encontrado ou carregando...</p>
+  }
+</div>

@@ -1,0 +1,75 @@
+<section class="container pagina">
+  <header class="secao-cabecalho cabecalho">
+    <div>
+      <h1>Catálogo de cursos</h1>
+      <p>Encontre novos conteúdos para sua trilha.</p>
+    </div>
+  </header>
+
+  @switch (estado()) {
+    @case ('carregando') {
+      <p class="vazio" role="status">Carregando cursos…</p>
+    }
+
+    @case ('erro') {
+      <div class="alerta alerta-erro erro" role="alert">
+        <span>Não foi possível carregar os cursos agora.</span>
+        <button type="button" class="btn btn-contorno btn-sm" (click)="carregar()">Tentar novamente</button>
+      </div>
+    }
+
+    @case ('pronto') {
+      @if (total() === 0) {
+        <div class="card vazio">
+          <p>Ainda não há cursos publicados.</p>
+        </div>
+      } @else {
+        <app-filtros-catalogo
+          [filtros]="filtros()"
+          [categorias]="categorias()"
+          (filtrosChange)="alterarFiltros($event)"
+        />
+
+        <!-- aria-live avisa leitores de tela quando o número de resultados muda -->
+        <p class="contagem" aria-live="polite">
+          Exibindo {{ visiveis().length }} de {{ total() }}
+          {{ total() === 1 ? 'curso' : 'cursos' }}
+        </p>
+
+        @if (visiveis().length === 0) {
+          <div class="card vazio">
+            <p>Nenhum curso encontrado com esses filtros.</p>
+            <button type="button" class="btn btn-primario" (click)="limparFiltros()">Limpar filtros</button>
+          </div>
+        } @else {
+          <ul class="grade">
+            @for (curso of visiveis(); track curso.id; let i = $index) {
+              <li class="card curso">
+                <div class="capa {{ capa(i) }}">{{ curso.titulo }}</div>
+                <h2>{{ curso.titulo }}</h2>
+                @if (curso.descricao) {
+                  <p class="descricao">{{ curso.descricao }}</p>
+                }
+                <div class="meta">
+                  <span class="chip">{{ curso.categoria }}</span>
+                  @if (curso.avaliacaoMedia !== null) {
+                    <span class="chip chip-neutro">★ {{ curso.avaliacaoMedia.toFixed(1) }}</span>
+                  } @else {
+                    <span class="chip chip-neutro">Sem avaliações</span>
+                  }
+                  <span class="chip chip-neutro">{{ curso.totalAulas }} {{ curso.totalAulas === 1 ? 'aula' : 'aulas' }}</span>
+                </div>
+                <!-- !! ASSUMIDO: a rota /aluno/cursos/:id existe no app.routes.ts da dupla, mas ainda
+                     aponta para a página "Em construção". O link já fica pronto para quando a
+                     tela de detalhes (outro card) for feita. -->
+                @if (curso.id) {
+                  <a class="btn btn-primario btn-sm" [routerLink]="['/aluno/cursos', curso.id]">Começar curso</a>
+                }
+              </li>
+            }
+          </ul>
+        }
+      }
+    }
+  }
+</section>

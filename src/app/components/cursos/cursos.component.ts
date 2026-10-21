@@ -1,6 +1,6 @@
 // src/app/components/cursos/cursos.component.ts
 import { Component, OnInit } from '@angular/core';
-import { CursoService, Curso } from '../../service/curso.service';
+import { CursoService, Curso } from '../service/curso.service';
 
 @Component({
   selector: 'app-cursos',

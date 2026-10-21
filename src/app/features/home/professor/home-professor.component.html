@@ -1,0 +1,75 @@
+<section class="container pagina">
+  <div class="saudacao">
+    <span class="avatar" aria-hidden="true">{{ primeiroNome().charAt(0) }}</span>
+    <div>
+      <h1>Bem-vindo de volta, {{ primeiroNome() }}</h1>
+      <p>Quais conteúdos vamos produzir hoje?</p>
+    </div>
+    <a class="btn btn-ciano novo" routerLink="/professor/cursos/novo">+ Criar novo curso</a>
+  </div>
+
+  @let e = estado();
+  @if (e.carregando) {
+    <p class="vazio">Carregando seus cursos…</p>
+  } @else if (e.cursos === null) {
+    <div class="alerta alerta-erro" role="alert">
+      Não foi possível carregar seus cursos agora. Tente novamente mais tarde.
+    </div>
+  } @else {
+    <section class="secao" aria-labelledby="titulo-producao">
+      <div class="secao-cabecalho">
+        <h2 id="titulo-producao">Em elaboração e em publicação</h2>
+      </div>
+      @for (curso of emAndamento(); track curso.id) {
+        <ng-container *ngTemplateOutlet="linha; context: { $implicit: curso }" />
+      } @empty {
+        <p class="card vazio">Nenhum curso em elaboração no momento.</p>
+      }
+    </section>
+
+    <section class="secao" aria-labelledby="titulo-publicados">
+      <div class="secao-cabecalho">
+        <h2 id="titulo-publicados">Meus cursos publicados</h2>
+        <a class="btn btn-texto" routerLink="/professor/cursos">Gerenciar todos</a>
+      </div>
+      @for (curso of publicados(); track curso.id) {
+        <ng-container *ngTemplateOutlet="linha; context: { $implicit: curso }" />
+      } @empty {
+        <div class="card vazio">
+          <p>Você ainda não publicou nenhum curso.</p>
+          <a class="btn btn-primario" routerLink="/professor/cursos/novo"
+            >Criar meu primeiro curso</a
+          >
+        </div>
+      }
+    </section>
+  }
+</section>
+
+<ng-template #linha let-curso>
+  <article class="card curso">
+    <div class="capa">{{ curso.titulo }}</div>
+    <div class="info">
+      <h3>{{ curso.titulo }}</h3>
+      <span class="chip {{ infoStatus(curso.status).classe }}">{{
+        infoStatus(curso.status).rotulo
+      }}</span>
+      <p class="numeros">
+        Alunos inscritos: <strong>{{ curso.alunosInscritos | number }}</strong>
+        <span aria-hidden="true">·</span>
+        Avaliação média:
+        <strong>{{
+          curso.avaliacaoMedia ? (curso.avaliacaoMedia | number: '1.1-1') + ' / 5' : '—'
+        }}</strong>
+      </p>
+      <div class="acoes">
+        <a class="btn btn-primario btn-sm" [routerLink]="['/professor/cursos', curso.id, 'editar']"
+          >Editar conteúdo</a
+        >
+        <a class="btn btn-contorno btn-sm" [routerLink]="['/professor/cursos', curso.id]">
+          {{ curso.status === 'PUBLICADO' ? 'Ver informações' : 'Acompanhar status' }}
+        </a>
+      </div>
+    </div>
+  </article>
+</ng-template>

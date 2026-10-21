@@ -1,0 +1,23 @@
+.filtros {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  gap: 16px;
+  align-items: end;
+  padding: 20px;
+}
+.limpar {
+  align-self: end;
+}
+@media (max-width: 900px) {
+  .filtros {
+    grid-template-columns: 1fr 1fr;
+  }
+  .busca {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 520px) {
+  .filtros {
+    grid-template-columns: 1fr;
+  }
+}

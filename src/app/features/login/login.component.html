@@ -1,0 +1,129 @@
+<header class="topo">
+  <div class="container"><span class="logo">BBdemy</span></div>
+</header>
+
+<main class="container conteudo">
+  <section class="destaque" aria-hidden="true">
+    <div class="destaque-arte">
+      <span class="chip">Universidade corporativa</span>
+      <p class="destaque-titulo">Plataforma do<br />Saber Coletivo</p>
+      <p class="destaque-texto">
+        Aprenda no seu ritmo, compartilhe conhecimento e avance com confiança.
+      </p>
+      <div class="bolhas"><span></span><span></span><span></span></div>
+    </div>
+  </section>
+
+  <section class="card painel" aria-labelledby="titulo-login">
+    <h1 id="titulo-login">Faça login para continuar sua jornada de aprendizado</h1>
+
+    @if (motivo() === 'sessao-expirada') {
+      <div class="alerta alerta-aviso" role="status">
+        Sua sessão expirou. Faça login novamente para continuar.
+      </div>
+    } @else if (motivo() === 'logout') {
+      <div class="alerta alerta-info" role="status">Você saiu da sua conta com segurança.</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+      <div class="campo">
+        <label for="login">E-mail ou matrícula</label>
+        <input
+          id="login"
+          class="input"
+          type="text"
+          formControlName="login"
+          autocomplete="username"
+          placeholder="nome@empresa.com ou F123456"
+          [class.invalido]="campoInvalido('login')"
+          [attr.aria-invalid]="campoInvalido('login')"
+          aria-describedby="erro-login"
+        />
+        @if (campoInvalido('login')) {
+          <span id="erro-login" class="erro-campo">
+            @if (form.controls.login.hasError('required')) {
+              Informe seu e-mail ou matrícula.
+            } @else {
+              Digite um e-mail válido ou uma matrícula (ex.: F123456).
+            }
+          </span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="senha">Senha / Token de acesso</label>
+        <div class="senha">
+          <input
+            id="senha"
+            class="input"
+            [type]="mostrarSenha() ? 'text' : 'password'"
+            formControlName="senha"
+            autocomplete="current-password"
+            placeholder="Digite sua senha"
+            [class.invalido]="campoInvalido('senha')"
+            [attr.aria-invalid]="campoInvalido('senha')"
+            aria-describedby="erro-senha"
+          />
+          <button
+            type="button"
+            class="btn btn-texto btn-sm alternar"
+            (click)="mostrarSenha.set(!mostrarSenha())"
+            [attr.aria-pressed]="mostrarSenha()"
+          >
+            {{ mostrarSenha() ? 'Ocultar' : 'Mostrar' }}
+          </button>
+        </div>
+        @if (campoInvalido('senha')) {
+          <span id="erro-senha" class="erro-campo">Informe sua senha.</span>
+        }
+      </div>
+
+      <div aria-live="polite">
+        @if (erro(); as mensagem) {
+          <div class="alerta alerta-erro" role="alert">{{ mensagem }}</div>
+        }
+        @if (status() === 'sucesso') {
+          <div class="alerta alerta-sucesso" role="status">Login realizado! Redirecionando…</div>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primario btn-bloco" [disabled]="status() !== 'ocioso'">
+        {{ status() === 'enviando' ? 'Entrando…' : 'Continuar' }}
+      </button>
+    </form>
+
+    <div class="divisor"><span>ou</span></div>
+
+    <button
+      type="button"
+      class="btn btn-contorno btn-bloco"
+      (click)="entrarComSso()"
+      [disabled]="status() !== 'ocioso'"
+    >
+      Entrar com SSO Corporativo
+    </button>
+
+    <p class="ajuda">
+      Problemas para entrar? <a href="#" (click)="$event.preventDefault()">Ajuda com o acesso</a>
+    </p>
+
+    @if (modoDemo) {
+      <details class="demo">
+        <summary>Modo demonstração — usuários de teste</summary>
+        <p>Senha de todos: <code>bbdemy123</code></p>
+        <ul>
+          <li><code>aluno&#64;bbdemy.com</code> — Aluno</li>
+          <li><code>professor&#64;bbdemy.com</code> — Instrutor</li>
+          <li><code>admin&#64;bbdemy.com</code> — Administrador</li>
+        </ul>
+      </details>
+    }
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="container rodape-conteudo">
+    <span>Senhas não são armazenadas no navegador.</span>
+    <span>BBdemy · Plataforma interna de aprendizagem</span>
+  </div>
+</footer>

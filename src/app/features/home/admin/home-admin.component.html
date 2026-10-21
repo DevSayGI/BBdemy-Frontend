@@ -1,0 +1,79 @@
+<section class="container pagina">
+  <div class="saudacao">
+    <span class="avatar" aria-hidden="true">{{ primeiroNome().charAt(0) }}</span>
+    <div>
+      <h1>Bem-vindo de volta, {{ primeiroNome() }}</h1>
+      <p>Como vamos trabalhar hoje?</p>
+    </div>
+  </div>
+
+  @let e = estado();
+  @if (e.carregando) {
+    <p class="vazio">Carregando painel…</p>
+  } @else if ('erro' in e) {
+    <div class="alerta alerta-erro" role="alert">
+      Não foi possível carregar o painel administrativo. Tente novamente mais tarde.
+    </div>
+  } @else {
+    <section class="card painel" aria-labelledby="titulo-governanca">
+      <h2 id="titulo-governanca">Painel de governança</h2>
+      <div class="indicadores">
+        <a class="indicador" routerLink="/admin/moderacao">
+          <span>Cursos aguardando curadoria</span>
+          <strong>{{ e.resumo.cursosPendentes }}</strong>
+        </a>
+        <div class="indicador">
+          <span>Cursos ativos</span>
+          <strong>{{ e.resumo.cursosAtivos | number }}</strong>
+        </div>
+        <a class="indicador" routerLink="/admin/usuarios">
+          <span>Usuários ativos</span>
+          <strong>{{ e.resumo.usuariosAtivos | number }}</strong>
+        </a>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="titulo-fila">
+      <div class="secao-cabecalho">
+        <h2 id="titulo-fila">Fila de moderação ({{ e.fila.length }} aguardando aprovação)</h2>
+        <a class="btn btn-texto" routerLink="/admin/moderacao">Ver fila completa</a>
+      </div>
+      <ul class="fila">
+        @for (curso of e.fila; track curso.id) {
+          <li class="card pendente">
+            <h3>{{ curso.titulo }}</h3>
+            <p>
+              Instrutor: {{ curso.instrutor }} (Matrícula: {{ curso.matriculaInstrutor }}) ·
+              Unidade: {{ curso.unidade }}
+            </p>
+            <p>Submetido em {{ curso.dataSubmissao | date: 'dd/MM/yyyy' }}</p>
+            <a class="btn btn-primario btn-sm" [routerLink]="['/admin/moderacao', curso.id]"
+              >Revisar curso</a
+            >
+          </li>
+        } @empty {
+          <li class="card vazio">Nenhum curso aguardando curadoria. 🎉</li>
+        }
+      </ul>
+    </section>
+
+    <section class="secao" aria-labelledby="titulo-usuarios">
+      <div class="secao-cabecalho">
+        <h2 id="titulo-usuarios">Gestão rápida de usuários</h2>
+      </div>
+      <form class="card busca" (ngSubmit)="buscarUsuario()">
+        <label for="busca-usuario">Buscar colaborador por nome ou matrícula</label>
+        <div class="busca-linha">
+          <input
+            id="busca-usuario"
+            class="input"
+            type="search"
+            [formControl]="busca"
+            placeholder="Digite o nome ou a matrícula"
+          />
+          <button type="submit" class="btn btn-primario">Pesquisar</button>
+        </div>
+      </form>
+    </section>
+  }
+</section>
