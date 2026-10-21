@@ -1,0 +1,46 @@
+<form class="filtros card" role="search" aria-label="Pesquisar e filtrar cursos" (submit)="$event.preventDefault()">
+  <div class="campo busca">
+    <label for="f-busca">Buscar</label>
+    <input
+      id="f-busca"
+      class="input"
+      type="search"
+      placeholder="Título, assunto ou categoria…"
+      autocomplete="off"
+      [value]="filtros().busca"
+      (input)="alterarBusca($any($event.target).value)"
+    />
+  </div>
+
+  <div class="campo">
+    <label for="f-categoria">Categoria</label>
+    <select id="f-categoria" class="input" [value]="filtros().categoria" (change)="alterarCategoria($any($event.target).value)">
+      <option value="">Todas</option>
+      @for (c of categorias(); track c) {
+        <option [value]="c" [selected]="c === filtros().categoria">{{ c }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="campo">
+    <label for="f-nota">Avaliação</label>
+    <select id="f-nota" class="input" (change)="alterarAvaliacao($any($event.target).value)">
+      @for (o of opcoesAvaliacao; track o.valor) {
+        <option [value]="o.valor" [selected]="o.valor === filtros().avaliacaoMinima">{{ o.rotulo }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="campo">
+    <label for="f-ordem">Ordenar por</label>
+    <select id="f-ordem" class="input" (change)="alterarOrdenacao($any($event.target).value)">
+      @for (o of opcoesOrdenacao; track o.valor) {
+        <option [value]="o.valor" [selected]="o.valor === filtros().ordenacao">{{ o.rotulo }}</option>
+      }
+    </select>
+  </div>
+
+  @if (temFiltroAtivo()) {
+    <button type="button" class="btn btn-contorno limpar" (click)="limpar()">Limpar filtros</button>
+  }
+</form>
