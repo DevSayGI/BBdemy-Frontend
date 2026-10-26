@@ -6,6 +6,7 @@
 // a regra fácil de entender e de testar (ver catalogo-filtros.spec.ts).
 //
 // !! ASSUMIDO: o back-end só tem GET /cursos (lista tudo). Não existe
+// TODO(BACK): o back-end só tem GET /cursos (lista tudo). Não existe
 // busca/filtro no servidor, então filtramos no navegador. Quando o back
 // ganhar query params (ex: /cursos?categoria=X), só o service muda.
 
@@ -71,6 +72,7 @@ export function temFiltroAtivo(f: FiltrosCatalogo): boolean {
 
 export function filtrarCursos(cursos: CursoCatalogo[], f: FiltrosCatalogo): CursoCatalogo[] {
   // !! ASSUMIDO: a busca separa o texto em palavras e o curso precisa
+  // Regra da busca: separa o texto em palavras e o curso precisa
   // conter TODAS elas (em título, descrição ou categoria). Ex.: "python
   // automacao" acha "Python para Automação".
   const termos = normalizarTexto(f.busca).split(/\s+/).filter(Boolean);

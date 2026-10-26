@@ -17,6 +17,9 @@ export interface CursoApi {
   // Mongo como texto). Se vier como objeto {"$oid": "..."} o service
   // também trata (ver `paraCursoCatalogo`). Não consegui rodar o back
   // aqui para confirmar o formato real.
+  // TODO(BACK): confirmar o formato do `id` com uma resposta real do GET /cursos.
+  // Esperamos texto (o Quarkus costuma serializar o ObjectId do Mongo assim), mas
+  // se vier como objeto {"$oid": "..."} o service também trata (ver `paraCursoCatalogo`).
   id?: string | { $oid: string } | null;
   titulo?: string | null;
   descricao?: string | null;

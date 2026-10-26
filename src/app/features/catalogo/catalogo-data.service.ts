@@ -3,6 +3,8 @@
 // =====================================================================
 // Mesmo padrão do HomeDataService da Home: com USE_MOCK_API = true
 // devolve dados simulados; com false consulta o back-end de verdade.
+// Com USE_MOCK_API = true devolve dados simulados; com false consulta o
+// back-end de verdade (GET /cursos).
 
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
@@ -25,6 +27,8 @@ export function paraCursoCatalogo(curso: CursoApi): CursoCatalogo {
     id,
     // !! ASSUMIDO: textos de "reserva" para curso incompleto, em vez de
     // deixar a tela quebrada ou com campo vazio.
+    // Textos de reserva para curso incompleto, em vez de deixar a tela
+    // quebrada ou com campo vazio.
     titulo: curso.titulo?.trim() || 'Curso sem título',
     descricao: curso.descricao?.trim() ?? '',
     categoria: curso.categoria?.trim() || 'Sem categoria',
