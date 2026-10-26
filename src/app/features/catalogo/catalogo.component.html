@@ -59,6 +59,9 @@
                   }
                   <span class="chip chip-neutro">{{ curso.totalAulas }} {{ curso.totalAulas === 1 ? 'aula' : 'aulas' }}</span>
                 </div>
+                <!-- !! ASSUMIDO: a rota /aluno/cursos/:id existe no app.routes.ts da dupla, mas ainda
+                     aponta para a página "Em construção". O link já fica pronto para quando a
+                     tela de detalhes (outro card) for feita. -->
                 <!-- Leva à página de detalhes do curso (rota /aluno/cursos/:id). -->
                 @if (curso.id) {
                   <a class="btn btn-primario btn-sm" [routerLink]="['/aluno/cursos', curso.id]">Começar curso</a>

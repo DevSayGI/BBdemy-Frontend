@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Cadastra cursos de exemplo no back-end (POST /cursos) para o catálogo
 # ter o que mostrar quando USE_MOCK_API = false.
 # Uso (com o back rodando):  bash scripts/seed-cursos.sh

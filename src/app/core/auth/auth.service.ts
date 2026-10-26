@@ -51,13 +51,13 @@ export class AuthService {
   }
 
   login(credenciais: LoginRequest): Observable<Usuario> {
-  if (USE_MOCK_API) {
-    return this.mockApi.login(credenciais).pipe(
+    const requisicao$ = USE_MOCK_API
+      ? this.mockApi.login(credenciais)
+      : this.http.post<LoginResponse>(`${API_URL}/auth/login`, credenciais);
+
+    return requisicao$.pipe(
       map((resposta) => {
-        this.iniciarSessao(
-          { token: resposta.token, usuario: resposta.usuario },
-          true,
-        );
+        this.iniciarSessao({ token: resposta.token, usuario: resposta.usuario }, true);
         return resposta.usuario;
       }),
     );
