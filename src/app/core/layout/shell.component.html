@@ -17,7 +17,13 @@
     </ul>
 
     <div class="usuario">
-      <span class="usuario-avatar" aria-hidden="true">{{ inicial() }}</span>
+      <a
+        [routerLink]="rotaPerfil()" 
+        [attr.aria-label]="'Abrir perfil de ' + (usuario()?.nome ?? 'usuário')"
+        title="Abrir meu perfil"
+        >
+        <span class="usuario-avatar" aria-hidden="true">{{ inicial() }}</span>
+      </a>
       <span class="usuario-info">
         <strong>{{ usuario()?.nome }}</strong>
         <small>{{ nomePerfil() }}</small>

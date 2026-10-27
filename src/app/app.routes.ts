@@ -57,6 +57,12 @@ export const routes: Routes = [
             data: { titulo: 'Acompanhamento do aprendizado' },
             loadComponent: emConstrucao,
           },
+          {
+            path: 'perfil',
+            title: 'Meu perfil | BBdemy',
+            loadComponent: () => 
+              import('./components/perfil/perfil.component').then((m) => m.PerfilComponent),
+          },
         ],
       },
 
@@ -96,6 +102,12 @@ export const routes: Routes = [
             data: { titulo: 'Detalhes do curso' },
             loadComponent: emConstrucao,
           },
+          {
+            path: 'perfil',
+            title: 'Perfil | BBdemy',
+            loadComponent: () =>
+              import('./components/perfil/perfil.component').then((m) => m.PerfilComponent),
+          },
         ],
       },
 
@@ -128,6 +140,12 @@ export const routes: Routes = [
             title: 'Usuários | BBdemy',
             data: { titulo: 'Gestão de usuários' },
             loadComponent: emConstrucao,
+          },
+          {
+            path: 'perfil',
+            title: 'Perfil | BBdemy',
+            loadComponent: () => 
+              import('./components/perfil/perfil.component').then((m) => m.PerfilComponent),
           },
         ],
       },

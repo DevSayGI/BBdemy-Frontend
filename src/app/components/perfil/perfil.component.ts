@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { PerfilService } from '../service/perfil.service';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-perfil',
@@ -13,8 +14,8 @@ import { PerfilService } from '../service/perfil.service';
 
 export class PerfilComponent implements OnInit {
   perfilForm!: FormGroup; // FormGroup que representa o formulário do perfil
-  carregando = false; // Flag para indicar estado de carregamento
-  mensagem: string | null = null; // Mensagem de feedback para o usuário
+  carregando = signal(false);
+  mensagem = signal<string | null>(null);
 
   constructor(private fb: FormBuilder, private perfilService: PerfilService) {}
 
@@ -23,7 +24,7 @@ export class PerfilComponent implements OnInit {
     this.perfilForm = this.fb.group({
       nome: [''],
       email: [{ value: '', disabled: true }], // email não editável
-      pontos: ['']
+      pontos: [{ value: '', disabled: true }] // pontos não editáveis
     });
 
     // Carrega os dados do perfil ao iniciar o componente
@@ -31,31 +32,28 @@ export class PerfilComponent implements OnInit {
   }
 
   carregarPerfil(): void {
-    this.carregando = true; // Sinaliza que o carregamento começou
-    this.perfilService.getPerfil().subscribe({
-      next: (perfil : any) => {
-        this.perfilForm.patchValue(perfil); // Atualiza o formulário com os dados recebidos
-        this.carregando = false; // Finaliza o estado de carregamento
-      },
-      error: () => {
-        this.mensagem = 'Erro ao carregar perfil'; // Mensagem de erro
-        this.carregando = false; // Finaliza o estado de carregamento
-      }
-    });
+    this.carregando.set(true); // Sinaliza que o carregamento começou
+    this.mensagem.set(null);
+
+    this.perfilService
+      .getPerfil()
+      .pipe(finalize(() => this.carregando.set(false)))
+      .subscribe({
+        next: (perfil) => this.perfilForm.patchValue(perfil),
+        error: () => this.mensagem.set('Erro ao carregar perfil'),
+      });
   }
 
   salvar(): void {
-    this.carregando = true; // Sinaliza que o salvamento começou
-    // Envia os dados do formulário (incluindo campos desabilitados) para atualização
-    this.perfilService.atualizarPerfil(this.perfilForm.getRawValue()).subscribe({
-      next: () => {
-        this.mensagem = 'Perfil atualizado com sucesso!'; // Mensagem de sucesso
-        this.carregando = false; // Finaliza o estado de carregamento
-      },
-      error: () => {
-        this.mensagem = 'Erro ao atualizar perfil'; // Mensagem de erro
-        this.carregando = false; // Finaliza o estado de carregamento
-      }
-    });
+    this.carregando.set(true);
+    this.mensagem.set(null);
+
+    this.perfilService
+      .atualizarPerfil(this.perfilForm.getRawValue())
+      .pipe(finalize(() => this.carregando.set(false)))
+      .subscribe({
+        next: () => this.mensagem.set('Perfil atualizado com sucesso!'),
+        error: () => this.mensagem.set('Erro ao atualizar perfil'),
+      });
   }
 }

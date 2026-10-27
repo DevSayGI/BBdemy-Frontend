@@ -57,5 +57,7 @@ export class ShellComponent {
 
   protected sair(): void {
     this.auth.logout('logout');
-  }
+  };
+
+  protected readonly rotaPerfil = computed(() => `${this.home()}/perfil`);
 }
