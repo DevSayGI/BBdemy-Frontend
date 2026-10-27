@@ -12,11 +12,11 @@ import {
   LoginResponse,
   Perfil,
   Sessao,
+  TokenResponse,
   Usuario,
 } from './auth.models';
 import { expiracaoDoToken, tokenExpirado } from './jwt';
 import { SessionStorageService } from './session-storage.service';
-import { TokenResponse } from './auth.models';
 
 export type MotivoSaida = 'logout' | 'sessao-expirada';
 
@@ -51,41 +51,45 @@ export class AuthService {
   }
 
   login(credenciais: LoginRequest): Observable<Usuario> {
-    const requisicao$ = USE_MOCK_API
-      ? this.mockApi.login(credenciais)
-      : this.http.post<LoginResponse>(`${API_URL}/auth/login`, credenciais);
+    if (USE_MOCK_API) {
+      return this.mockApi.login(credenciais).pipe(
+        map((resposta: LoginResponse) => {
+          this.iniciarSessao({ token: resposta.token, usuario: resposta.usuario }, true);
+          return resposta.usuario;
+        }),
+      );
+    }
 
-    return requisicao$.pipe(
-      map((resposta) => {
-        this.iniciarSessao({ token: resposta.token, usuario: resposta.usuario }, true);
-        return resposta.usuario;
-      }),
-    );
-  }
+    return this.http
+      .post<TokenResponse>(`${API_URL}/auth/login`, {
+        login: credenciais.login,
+        senha: credenciais.senha,
+      })
+      .pipe(
+        switchMap((resposta) =>
+          this.http
+            .get<{ id: string; nome: string; email: string; perfil: Perfil }>(
+              `${API_URL}/auth/usuario/me`,
+              {
+                headers: {
+                  Authorization: `${resposta.tipo} ${resposta.accessToken}`,
+                },
+              },
+            )
+            .pipe(
+              map(({ id, nome, email, perfil }) => {
+                const usuario: Usuario = { id, nome, email, perfil: perfil };
+                const sessao: Sessao = {
+                  token: resposta.accessToken,
+                  usuario,
+                };
 
-  return this.http
-    .post<TokenResponse>(`${API_URL}/auth/login`, credenciais)
-    .pipe(
-      switchMap((resposta) =>
-        this.http
-          .get<Usuario>(`${API_URL}/auth/me`, {
-            headers: {
-              Authorization: `${resposta.tipo} ${resposta.accessToken}`,
-            },
-          })
-          .pipe(
-            map((usuario) => {
-              const sessao: Sessao = {
-                token: resposta.accessToken,
-                usuario,
-              };
-
-              this.iniciarSessao(sessao, true);
-              return usuario;
-            }),
-          ),
-      ),
-    );
+                this.iniciarSessao(sessao, true);
+                return usuario;
+              }),
+            ),
+        ),
+      );
   }
 
   /** Inicia o fluxo SSO. Retorna false quando o SSO ainda não está configurado. */
