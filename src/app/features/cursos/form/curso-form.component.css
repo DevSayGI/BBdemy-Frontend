@@ -35,36 +35,6 @@
 textarea.input {
   resize: vertical;
 }
-.lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.lista li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 12px;
-  border: 1.5px solid var(--cor-borda);
-  border-radius: var(--raio-input);
-}
-.lista .sem-itens {
-  border-style: dashed;
-  color: var(--cor-texto-2);
-  padding-block: 12px;
-}
-.adicionar {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.adicionar .input {
-  flex: 1 1 220px;
-  width: auto;
-}
 .acoes {
   display: flex;
   justify-content: flex-end;
