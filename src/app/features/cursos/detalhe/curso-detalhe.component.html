@@ -1,0 +1,150 @@
+<section class="container pagina">
+  <a class="btn btn-texto voltar" routerLink="/aluno/catalogo">← Voltar ao catálogo</a>
+
+  @switch (estado()) {
+    @case ('carregando') {
+      <p class="vazio" role="status">Carregando curso…</p>
+    }
+
+    @case ('nao-encontrado') {
+      <div class="card vazio">
+        <p>Este curso não existe ou não está disponível.</p>
+        <a class="btn btn-primario" routerLink="/aluno/catalogo">Ver catálogo</a>
+      </div>
+    }
+
+    @case ('erro') {
+      <div class="alerta alerta-erro erro" role="alert">
+        <span>Não foi possível carregar o curso agora.</span>
+        <button type="button" class="btn btn-contorno btn-sm" (click)="carregar()">Tentar novamente</button>
+      </div>
+    }
+
+    @case ('pronto') {
+      @if (curso(); as c) {
+        <header class="card resumo">
+          <div class="capa capa-1">{{ c.titulo }}</div>
+          <div class="resumo-info">
+            <h1>{{ c.titulo }}</h1>
+            <div class="meta">
+              <span class="chip">{{ c.categoria }}</span>
+              @if (c.avaliacaoMedia !== null) {
+                <span class="chip chip-neutro">★ {{ c.avaliacaoMedia.toFixed(1) }}</span>
+              } @else {
+                <span class="chip chip-neutro">Sem avaliações</span>
+              }
+              <span class="chip chip-neutro">{{ c.aulas.length }} {{ c.aulas.length === 1 ? 'aula' : 'aulas' }}</span>
+              @if (duracaoTotal() > 0) {
+                <span class="chip chip-neutro">{{ duracaoTotal() }} min</span>
+              }
+              @if (c.iniciado) {
+                <span class="chip chip-sucesso">Em andamento</span>
+              }
+            </div>
+            @if (c.instrutor) {
+              <p class="instrutor">Instrutor: <strong>{{ c.instrutor }}</strong></p>
+            }
+            @if (c.descricao) {
+              <p class="descricao">{{ c.descricao }}</p>
+            }
+
+            @if (c.aulas.length === 0) {
+              <div class="alerta alerta-info">Este curso ainda não tem aulas disponíveis.</div>
+            } @else if (!c.iniciado) {
+              <button type="button" class="btn btn-primario cta" [disabled]="iniciando()" (click)="iniciar()">
+                {{ iniciando() ? 'Iniciando…' : 'Iniciar curso' }}
+              </button>
+            } @else if (!aulaAberta()) {
+              <button type="button" class="btn btn-primario cta" (click)="continuar()">Continuar curso</button>
+            }
+            @if (erroAoIniciar()) {
+              <div class="alerta alerta-erro" role="alert">
+                Não foi possível iniciar o curso agora. Tente novamente em instantes.
+              </div>
+            }
+          </div>
+        </header>
+
+        @if (aulaAberta(); as aula) {
+          <section class="card aula-aberta" aria-labelledby="titulo-aula">
+            <span class="chip">{{ aula.tipo === 'VIDEO' ? 'Vídeo' : 'Texto' }}</span>
+            <h2 id="titulo-aula">{{ aula.titulo }}</h2>
+            @if (aula.tipo === 'VIDEO' && aula.videoUrl) {
+              <a class="btn btn-destaque" [href]="aula.videoUrl" target="_blank" rel="noopener noreferrer">
+                Assistir vídeo
+              </a>
+            } @else {
+              <p class="sem-video">Esta aula não tem vídeo. Use os materiais do curso para acompanhá-la.</p>
+            }
+            @if (materiaisDaAula().length > 0) {
+              <h3>Materiais desta aula</h3>
+              <ul class="materiais">
+                @for (m of materiaisDaAula(); track m.id) {
+                  <li>
+                    <a [href]="m.url" target="_blank" rel="noopener noreferrer">{{ m.nome }}</a>
+                    <span class="chip chip-neutro">{{ rotuloMaterial[m.tipo] }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+
+        <div class="colunas">
+          <section class="card" aria-labelledby="titulo-conteudo">
+            <h2 id="titulo-conteudo">Conteúdo do curso</h2>
+            @if (c.aulas.length === 0) {
+              <p class="sem-video">Nenhuma aula cadastrada.</p>
+            } @else {
+              <ol class="aulas">
+                @for (aula of c.aulas; track aula.id; let i = $index) {
+                  <li>
+                    @if (c.iniciado) {
+                      <button
+                        type="button"
+                        class="aula"
+                        [class.atual]="aulaAberta()?.id === aula.id"
+                        [attr.aria-current]="aulaAberta()?.id === aula.id ? 'true' : null"
+                        (click)="abrirAula(aula)"
+                      >
+                        <span class="numero">{{ i + 1 }}</span>
+                        <span class="aula-titulo">{{ aula.titulo }}</span>
+                        @if (aula.duracaoMin) {
+                          <small>{{ aula.duracaoMin }} min</small>
+                        }
+                      </button>
+                    } @else {
+                      <div class="aula">
+                        <span class="numero">{{ i + 1 }}</span>
+                        <span class="aula-titulo">{{ aula.titulo }}</span>
+                        @if (aula.duracaoMin) {
+                          <small>{{ aula.duracaoMin }} min</small>
+                        }
+                      </div>
+                    }
+                  </li>
+                }
+              </ol>
+            }
+          </section>
+
+          <section class="card" aria-labelledby="titulo-materiais">
+            <h2 id="titulo-materiais">Materiais do curso</h2>
+            @if (materiaisGerais().length === 0) {
+              <p class="sem-video">Nenhum material geral.</p>
+            } @else {
+              <ul class="materiais">
+                @for (m of materiaisGerais(); track m.id) {
+                  <li>
+                    <a [href]="m.url" target="_blank" rel="noopener noreferrer">{{ m.nome }}</a>
+                    <span class="chip chip-neutro">{{ rotuloMaterial[m.tipo] }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        </div>
+      }
+    }
+  }
+</section>
