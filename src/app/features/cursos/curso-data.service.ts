@@ -9,8 +9,10 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, defer, delay, map, of, throwError } from 'rxjs';
 
 import { API_URL, USE_MOCK_API } from '../../core/api.config';
+import { AuthService } from '../../core/auth/auth.service';
+import { StatusCurso } from '../home/home.models';
 import { MockCursosStore } from './curso.mock';
-import { Aula, CursoDetalhe, CursoDetalheApi, Material } from './curso.models';
+import { Aula, CursoDetalhe, CursoDetalheApi, CursoEdicao, Material } from './curso.models';
 
 /** Função pura (sem Angular) para poder ser testada isoladamente. */
 export function paraCursoDetalhe(curso: CursoDetalheApi): CursoDetalhe {
@@ -58,6 +60,7 @@ function paraMaterial(material: Partial<Material>, idReserva: string): Material 
 export class CursoDataService {
   private readonly http = inject(HttpClient);
   private readonly mock = inject(MockCursosStore);
+  private readonly auth = inject(AuthService);
 
   /** Back-end: GET /cursos/:id */
   obter(id: string): Observable<CursoDetalhe> {
@@ -79,5 +82,23 @@ export class CursoDataService {
           return of(undefined);
         }).pipe(delay(300))
       : this.http.post<void>(`${API_URL}/cursos/${encodeURIComponent(id)}/inscricoes`, null);
+  }
+
+  /**
+   * FE-8: cria (sem id) ou atualiza (com id) o curso. O `status` diz se é um
+   * rascunho ou um envio para aprovação (EM_REVISAO).
+   * TODO(BACK): o POST /cursos existe, mas o Curso.java ainda espera `aulas` só
+   * como textos e não tem `materiais` nem `status`. O PUT também precisa ser confirmado.
+   */
+  salvar(dados: CursoEdicao, status: StatusCurso, id: string | null): Observable<CursoDetalhe> {
+    const corpo: CursoDetalheApi = { ...dados, status, autorId: this.auth.usuario()?.id ?? null };
+
+    const origem$: Observable<CursoDetalheApi> = USE_MOCK_API
+      ? defer(() => of(this.mock.salvar({ ...corpo, id }))).pipe(delay(300))
+      : id
+        ? this.http.put<CursoDetalheApi>(`${API_URL}/cursos/${encodeURIComponent(id)}`, corpo)
+        : this.http.post<CursoDetalheApi>(`${API_URL}/cursos`, corpo);
+
+    return origem$.pipe(map(paraCursoDetalhe));
   }
 }

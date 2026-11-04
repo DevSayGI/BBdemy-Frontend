@@ -6,6 +6,9 @@ import { ShellComponent } from './core/layout/shell.component';
 const emConstrucao = () =>
   import('./features/em-construcao/em-construcao.component').then((m) => m.EmConstrucaoComponent);
 
+const cursoForm = () =>
+  import('./features/cursos/form/curso-form.component').then((m) => m.CursoFormComponent);
+
 export const routes: Routes = [
   {
     path: 'login',
@@ -89,14 +92,12 @@ export const routes: Routes = [
           {
             path: 'cursos/novo',
             title: 'Novo curso | BBdemy',
-            data: { titulo: 'Criar novo curso' },
-            loadComponent: emConstrucao,
+            loadComponent: cursoForm,
           },
           {
             path: 'cursos/:id/editar',
             title: 'Editar curso | BBdemy',
-            data: { titulo: 'Editar curso' },
-            loadComponent: emConstrucao,
+            loadComponent: cursoForm,
           },
           {
             path: 'cursos/:id',
