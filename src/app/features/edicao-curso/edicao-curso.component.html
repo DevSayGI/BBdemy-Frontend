@@ -1,0 +1,145 @@
+<section class="container pagina">
+  <a class="voltar" [routerLink]="['/professor/cursos', id]">← Voltar</a>
+
+  @switch (estado()) {
+    @case ('carregando') {
+      <p class="vazio" role="status">Carregando curso…</p>
+    }
+
+    @case ('erro') {
+      <div class="alerta alerta-erro erro" role="alert">
+        <span>Não foi possível carregar o curso agora.</span>
+        <button type="button" class="btn btn-contorno btn-sm" (click)="carregar()">Tentar novamente</button>
+      </div>
+    }
+
+    @case ('nao-encontrado') {
+      <div class="card vazio">
+        <h1>Curso não encontrado</h1>
+        <p>Ele pode ter sido removido ou o endereço está incorreto.</p>
+        <a class="btn btn-primario" routerLink="/professor/cursos">Ver meus cursos</a>
+      </div>
+    }
+
+    @case ('sem-permissao') {
+      <div class="card vazio">
+        <h1>Você não pode editar este curso</h1>
+        <p>Somente o instrutor responsável pode alterar os dados do curso.</p>
+        <a class="btn btn-primario" routerLink="/professor/cursos">Ver meus cursos</a>
+      </div>
+    }
+
+    @case ('pronto') {
+      <form class="card formulario" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+        <h1>Editar curso</h1>
+
+        @if (curso()?.status === 'EM_REVISAO') {
+          <p class="alerta alerta-aviso" role="status">
+            Este curso já está na fila da curadoria. Ao enviar novas alterações, a análise recomeça.
+          </p>
+        }
+
+        <div class="campo">
+          <label for="e-titulo">Título do curso <span class="obrigatorio">(obrigatório)</span></label>
+          <input
+            id="e-titulo"
+            class="input"
+            [class.invalido]="invalido('titulo')"
+            formControlName="titulo"
+            maxlength="120"
+            autocomplete="off"
+            [attr.aria-invalid]="invalido('titulo')"
+          />
+          @if (invalido('titulo')) {
+            <span class="erro-campo">Informe o título do curso.</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="e-descricao">Descrição</label>
+          <textarea id="e-descricao" class="input" rows="5" maxlength="1000" formControlName="descricao"></textarea>
+          <small class="contador">{{ form.controls.descricao.value.length }} / 1000</small>
+        </div>
+
+        <div class="campo">
+          <label for="e-categoria">Categoria</label>
+          <select id="e-categoria" class="input" formControlName="categoria">
+            @for (categoria of categorias(); track categoria) {
+              <option [value]="categoria">{{ categoria }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="campo">
+          <span class="rotulo">Materiais de apoio (upload)</span>
+
+          <div
+            class="upload"
+            [class.arrastando]="arrastando()"
+            (dragover)="aoArrastar($event)"
+            (dragleave)="arrastando.set(false)"
+            (drop)="aoSoltar($event)"
+          >
+            <input
+              #arquivos
+              type="file"
+              multiple
+              class="sr-only"
+              tabindex="-1"
+              aria-label="Selecionar arquivos de apoio"
+              [accept]="accept"
+              (change)="aoEscolher($event)"
+            />
+            <button type="button" class="area" (click)="arquivos.click()">
+              <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 16V4M12 4l-4 4M12 4l4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+              </svg>
+              <strong>Clique ou arraste arquivos para upload</strong>
+              <small>PDF, DOC, PPT, XLS, ZIP e outros · até {{ limiteMb }} MB cada</small>
+            </button>
+          </div>
+
+          <!-- TODO(BE): falta o back-end: upload de materiais. Hoje só o nome de cada arquivo é guardado. -->
+          <p class="alerta alerta-info nota">O servidor ainda não recebe os arquivos: o sistema guarda só o nome de cada material.</p>
+
+          @if (errosUpload().length) {
+            <div class="alerta alerta-erro" role="alert">
+              <ul class="erros">
+                @for (erro of errosUpload(); track erro) {
+                  <li>{{ erro }}</li>
+                }
+              </ul>
+            </div>
+          }
+
+          @if (materiais().length) {
+            <ul class="lista" aria-label="Arquivos do curso">
+              @for (material of materiais(); track material.nome; let i = $index) {
+                <li>
+                  <span class="nome">{{ material.nome }}</span>
+                  @if (material.tamanho !== undefined) {
+                    <span class="tamanho">{{ formatar(material.tamanho) }}</span>
+                  }
+                  <button type="button" class="btn btn-erro btn-sm" [attr.aria-label]="'Remover ' + material.nome" (click)="removerMaterial(i)">
+                    Remover
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        @if (erroEnvio()) {
+          <p class="alerta alerta-erro" role="alert">{{ erroEnvio() }}</p>
+        }
+
+        <div class="botoes">
+          <button type="button" class="btn btn-contorno" [disabled]="enviando()" (click)="desfazer()">Desfazer</button>
+          <button type="submit" class="btn btn-primario" [disabled]="enviando()">
+            {{ enviando() ? 'Enviando…' : 'Enviar alterações' }}
+          </button>
+        </div>
+      </form>
+    }
+  }
+</section>

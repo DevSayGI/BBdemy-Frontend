@@ -1,0 +1,93 @@
+<section class="container pagina">
+  <a class="voltar" [routerLink]="voltarPara">← Voltar</a>
+
+  <header class="cabecalho">
+    <div>
+      <h1>Fórum do curso</h1>
+      @if (tituloCurso()) {
+        <p class="curso">{{ tituloCurso() }}</p>
+      }
+    </div>
+    <button type="button" class="btn btn-primario" [attr.aria-expanded]="formAberto()" (click)="alternarFormulario()">
+      {{ formAberto() ? 'Fechar' : 'Fazer uma pergunta' }}
+    </button>
+  </header>
+
+  @if (formAberto()) {
+    <form class="card nova" [formGroup]="form" (ngSubmit)="publicar()" novalidate>
+      <h2>Nova pergunta</h2>
+
+      <div class="campo">
+        <label for="f-titulo">Título</label>
+        <input id="f-titulo" class="input" formControlName="titulo" [class.invalido]="invalido('titulo')" [attr.maxlength]="limites.TITULO_MAXIMO" autocomplete="off" />
+        @if (invalido('titulo')) {
+          <span class="erro-campo">Escreva um título com pelo menos {{ limites.TITULO_MINIMO }} caracteres.</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="f-texto">Sua dúvida</label>
+        <textarea id="f-texto" class="input" rows="5" formControlName="texto" [class.invalido]="invalido('texto')" [attr.maxlength]="limites.TEXTO_MAXIMO"></textarea>
+        @if (invalido('texto')) {
+          <span class="erro-campo">Explique a dúvida com pelo menos {{ limites.TEXTO_MINIMO }} caracteres.</span>
+        }
+      </div>
+
+      @if (erroPublicar()) {
+        <p class="alerta alerta-erro" role="alert">{{ erroPublicar() }}</p>
+      }
+
+      <div class="acoes">
+        <button type="submit" class="btn btn-primario" [disabled]="publicando()">{{ publicando() ? 'Publicando…' : 'Publicar pergunta' }}</button>
+        <button type="button" class="btn btn-contorno" [disabled]="publicando()" (click)="alternarFormulario()">Cancelar</button>
+      </div>
+    </form>
+  }
+
+  <div class="filtros">
+    <div class="campo busca">
+      <label class="sr-only" for="f-busca">Buscar no fórum</label>
+      <input id="f-busca" type="search" class="input" placeholder="Buscar nas perguntas" [value]="busca()" (input)="aoDigitarBusca($event)" />
+    </div>
+    <div class="abas" role="group" aria-label="Filtrar perguntas">
+      <button type="button" class="aba" [class.ativa]="filtro() === 'todas'" [attr.aria-pressed]="filtro() === 'todas'" (click)="filtro.set('todas')">Todas</button>
+      <button type="button" class="aba" [class.ativa]="filtro() === 'sem-resposta'" [attr.aria-pressed]="filtro() === 'sem-resposta'" (click)="filtro.set('sem-resposta')">Sem resposta</button>
+      <button type="button" class="aba" [class.ativa]="filtro() === 'resolvidas'" [attr.aria-pressed]="filtro() === 'resolvidas'" (click)="filtro.set('resolvidas')">Resolvidas</button>
+    </div>
+  </div>
+
+  @if (carregando()) {
+    <p class="vazio" role="status">Carregando perguntas…</p>
+  } @else if (erro()) {
+    <div class="alerta alerta-erro erro" role="alert">
+      <span>Não foi possível carregar o fórum agora.</span>
+      <button type="button" class="btn btn-contorno btn-sm" (click)="carregar()">Tentar novamente</button>
+    </div>
+  } @else {
+    <ul class="lista">
+      @for (topico of visiveis(); track topico.id) {
+        <li class="card item">
+          <a class="titulo" [routerLink]="[...baseTopico, topico.id]">{{ topico.titulo }}</a>
+          <p class="previa">{{ topico.texto }}</p>
+          <div class="meta">
+            <span>{{ topico.autorNome }}</span>
+            @if (topico.autorPerfil === 'PROFESSOR') {
+              <span class="chip">Instrutor</span>
+            }
+            <span class="suave">{{ topico.em | date: 'dd/MM/yyyy HH:mm' }}</span>
+            @if (topico.resolvido) {
+              <span class="chip chip-sucesso">Resolvida</span>
+            } @else if (topico.respostas.length === 0) {
+              <span class="chip chip-aviso">Sem resposta</span>
+            }
+            <span class="suave">{{ topico.respostas.length }} {{ topico.respostas.length === 1 ? 'resposta' : 'respostas' }}</span>
+          </div>
+        </li>
+      } @empty {
+        <li class="card vazio">
+          {{ topicos().length ? 'Nenhuma pergunta encontrada com esses filtros.' : 'Ninguém perguntou nada ainda. Seja a primeira pessoa!' }}
+        </li>
+      }
+    </ul>
+  }
+</section>
