@@ -1,0 +1,128 @@
+.voltar {
+  display: inline-block;
+  margin-bottom: 20px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.voltar:hover {
+  text-decoration: underline;
+}
+.erro {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.vazio {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.vazio h1 {
+  color: var(--cor-azul);
+  font-size: 1.5rem;
+}
+
+.formulario {
+  display: grid;
+  gap: 22px;
+  max-width: 760px;
+  margin-inline: auto;
+}
+.formulario h1 {
+  color: var(--cor-azul);
+  font-size: 1.625rem;
+}
+.obrigatorio {
+  color: var(--cor-erro);
+  font-weight: 500;
+}
+.rotulo {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+textarea.input {
+  resize: vertical;
+  min-height: 120px;
+}
+.contador {
+  align-self: flex-end;
+  color: var(--cor-texto-2);
+  font-size: 0.8125rem;
+}
+
+.upload {
+  border: 2px dashed var(--cor-borda);
+  border-radius: 12px;
+  background: var(--cor-fundo);
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+.upload.arrastando {
+  border-color: var(--cor-azul);
+  background: var(--sup-info);
+}
+.area {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 26px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--cor-texto-2);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.area strong {
+  color: var(--cor-texto);
+}
+.area small {
+  font-size: 0.8125rem;
+}
+.nota {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+}
+.erros {
+  margin: 0;
+  padding-left: 18px;
+}
+.lista {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.lista li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--cor-borda);
+  border-radius: 10px;
+  background: var(--cor-branco);
+}
+.nome {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.tamanho {
+  color: var(--cor-texto-2);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.botoes {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+@media (max-width: 520px) {
+  .botoes .btn {
+    width: 100%;
+  }
+}

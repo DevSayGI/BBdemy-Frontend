@@ -1,0 +1,100 @@
+<section class="container pagina">
+  <a class="voltar" routerLink="/admin">← Voltar ao painel</a>
+
+  <header class="cabecalho">
+    <h1>Fila de moderação de cursos</h1>
+    <p>{{ pendentes().length }} {{ pendentes().length === 1 ? 'curso aguardando' : 'cursos aguardando' }} aprovação</p>
+  </header>
+
+  <div class="abas" role="group" aria-label="Filtrar cursos">
+    <button type="button" class="aba" [class.ativa]="aba() === 'aguardando'" [attr.aria-pressed]="aba() === 'aguardando'" (click)="escolherAba('aguardando')">
+      Aguardando ({{ pendentes().length }})
+    </button>
+    <button type="button" class="aba" [class.ativa]="aba() === 'avaliados'" [attr.aria-pressed]="aba() === 'avaliados'" (click)="escolherAba('avaliados')">
+      Avaliados ({{ avaliados().length }})
+    </button>
+  </div>
+
+  @if (mensagem()) {
+    <p class="alerta alerta-sucesso" role="status">{{ mensagem() }}</p>
+  }
+
+  @if (carregando()) {
+    <p class="vazio" role="status">Carregando fila…</p>
+  } @else if (erro()) {
+    <div class="alerta alerta-erro erro" role="alert">
+      <span>Não foi possível carregar a fila de moderação.</span>
+      <button type="button" class="btn btn-contorno btn-sm" (click)="carregar()">Tentar novamente</button>
+    </div>
+  } @else if (aba() === 'aguardando') {
+    <ul class="lista">
+      @for (curso of pendentes(); track curso.id) {
+        <li class="card item">
+          <h2>{{ curso.titulo }}</h2>
+          <p>Instrutor: {{ curso.instrutor }} (Matrícula: {{ curso.matriculaInstrutor }}) · Unidade: {{ curso.unidade }}</p>
+          <p class="data">Submetido em {{ curso.enviadoEm | date: 'dd/MM/yyyy' }}</p>
+
+          @if (emAcao('aprovar', curso.id)) {
+            <div class="confirmacao" role="alertdialog" [attr.aria-label]="'Confirmar aprovação de ' + curso.titulo">
+              <p>Aprovar e publicar este curso?</p>
+              <div class="acoes">
+                <button type="button" class="btn btn-sucesso btn-sm" [disabled]="processando()" (click)="confirmar()">Confirmar aprovação</button>
+                <button type="button" class="btn btn-contorno btn-sm" [disabled]="processando()" (click)="cancelar()">Cancelar</button>
+              </div>
+            </div>
+          } @else if (emAcao('rejeitar', curso.id)) {
+            <div class="confirmacao">
+              <label [for]="'motivo-' + curso.id">Motivo da rejeição (o instrutor vai ler)</label>
+              <textarea [id]="'motivo-' + curso.id" class="input" rows="3" [formControl]="motivo" [class.invalido]="motivo.touched && motivo.invalid"></textarea>
+              @if (motivo.touched && motivo.invalid) {
+                <span class="erro-campo">Explique o motivo com pelo menos {{ motivoMinimo }} caracteres.</span>
+              }
+              <div class="acoes">
+                <button type="button" class="btn btn-erro btn-sm" [disabled]="processando()" (click)="confirmar()">Confirmar rejeição</button>
+                <button type="button" class="btn btn-contorno btn-sm" [disabled]="processando()" (click)="cancelar()">Cancelar</button>
+              </div>
+            </div>
+          } @else {
+            <div class="acoes">
+              <a class="btn btn-primario btn-sm" [routerLink]="['/admin/moderacao', curso.id]">Visualizar</a>
+              <button type="button" class="btn btn-sucesso btn-sm" (click)="iniciar('aprovar', curso.id)">Aprovar</button>
+              <button type="button" class="btn btn-erro btn-sm" (click)="iniciar('rejeitar', curso.id)">Rejeitar</button>
+            </div>
+          }
+
+          @if (erroAcao() && acao()?.id === curso.id) {
+            <p class="alerta alerta-erro" role="alert">{{ erroAcao() }}</p>
+          }
+        </li>
+      } @empty {
+        <li class="card vazio">Nenhum curso aguardando curadoria.</li>
+      }
+    </ul>
+  } @else {
+    <ul class="lista">
+      @for (curso of avaliados(); track curso.id) {
+        @let d = decisao(curso);
+        <li class="card item">
+          <div class="linha-titulo">
+            <h2>{{ curso.titulo }}</h2>
+            <span class="chip {{ classeStatus[curso.status] }}">{{ rotulo[curso.status] }}</span>
+          </div>
+          <p>Instrutor: {{ curso.instrutor }} (Matrícula: {{ curso.matriculaInstrutor }})</p>
+          @if (d) {
+            <p class="data">
+              {{ d.tipo === 'APROVADO' ? 'Aprovado' : 'Rejeitado' }} por {{ d.por }} em {{ d.em | date: 'dd/MM/yyyy' }}
+            </p>
+            @if (d.motivo) {
+              <p class="motivo">Motivo: {{ d.motivo }}</p>
+            }
+          }
+          <div class="acoes">
+            <a class="btn btn-contorno btn-sm" [routerLink]="['/admin/moderacao', curso.id]">Ver detalhes</a>
+          </div>
+        </li>
+      } @empty {
+        <li class="card vazio">Nenhum curso foi avaliado ainda.</li>
+      }
+    </ul>
+  }
+</section>

@@ -1,0 +1,121 @@
+<section class="container pagina">
+  <a class="voltar" [routerLink]="voltarPara">← Voltar ao fórum</a>
+
+  @switch (estado()) {
+    @case ('carregando') {
+      <p class="vazio" role="status">Carregando pergunta…</p>
+    }
+
+    @case ('erro') {
+      <div class="alerta alerta-erro erro" role="alert">
+        <span>Não foi possível carregar a pergunta agora.</span>
+        <button type="button" class="btn btn-contorno btn-sm" (click)="carregar()">Tentar novamente</button>
+      </div>
+    }
+
+    @case ('nao-encontrado') {
+      <div class="card vazio">
+        <h1>Pergunta não encontrada</h1>
+        <p>Ela pode ter sido excluída.</p>
+        <a class="btn btn-primario" [routerLink]="voltarPara">Voltar ao fórum</a>
+      </div>
+    }
+
+    @case ('pronto') {
+      @let t = topico()!;
+
+      <article class="card pergunta">
+        <div class="linha-titulo">
+          <h1>{{ t.titulo }}</h1>
+          @if (t.resolvido) {
+            <span class="chip chip-sucesso">Resolvida</span>
+          }
+        </div>
+        <div class="meta">
+          <strong>{{ t.autorNome }}</strong>
+          @if (t.autorPerfil === 'PROFESSOR') {
+            <span class="chip">Instrutor</span>
+          }
+          <span class="suave">{{ t.em | date: 'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+        <p class="texto">{{ t.texto }}</p>
+
+        @if (podeAlterar(t.autorId)) {
+          @if (confirmando() === 'topico') {
+            <div class="confirmacao" role="alertdialog" aria-label="Confirmar exclusão da pergunta">
+              <p>Excluir esta pergunta e todas as respostas?</p>
+              <div class="acoes">
+                <button type="button" class="btn btn-erro btn-sm" (click)="excluirTopico()">Confirmar exclusão</button>
+                <button type="button" class="btn btn-contorno btn-sm" (click)="cancelar()">Cancelar</button>
+              </div>
+            </div>
+          } @else {
+            <div class="acoes">
+              <button type="button" class="btn btn-contorno btn-sm" (click)="alternarResolvido()">
+                {{ t.resolvido ? 'Reabrir pergunta' : 'Marcar como resolvida' }}
+              </button>
+              <button type="button" class="btn btn-erro btn-sm" (click)="pedirConfirmacao('topico')">Excluir pergunta</button>
+            </div>
+          }
+        }
+      </article>
+
+      <section aria-labelledby="t-respostas">
+        <h2 id="t-respostas" class="subtitulo">{{ t.respostas.length }} {{ t.respostas.length === 1 ? 'resposta' : 'respostas' }}</h2>
+
+        <ul class="respostas">
+          @for (r of t.respostas; track r.id) {
+            <li class="card resposta" [class.oficial]="r.oficial">
+              <div class="meta">
+                <strong>{{ r.autorNome }}</strong>
+                @if (r.autorPerfil === 'PROFESSOR') {
+                  <span class="chip">Instrutor</span>
+                }
+                @if (r.oficial) {
+                  <span class="chip chip-sucesso">Resposta oficial</span>
+                }
+                <span class="suave">{{ r.em | date: 'dd/MM/yyyy HH:mm' }}</span>
+              </div>
+              <p class="texto">{{ r.texto }}</p>
+
+              @if (confirmando() === 'resposta:' + r.id) {
+                <div class="confirmacao" role="alertdialog" aria-label="Confirmar exclusão da resposta">
+                  <p>Excluir esta resposta?</p>
+                  <div class="acoes">
+                    <button type="button" class="btn btn-erro btn-sm" (click)="excluirResposta(r.id)">Confirmar exclusão</button>
+                    <button type="button" class="btn btn-contorno btn-sm" (click)="cancelar()">Cancelar</button>
+                  </div>
+                </div>
+              } @else if (podeAlterar(r.autorId)) {
+                <div class="acoes">
+                  @if (moderador()) {
+                    <button type="button" class="btn btn-contorno btn-sm" (click)="marcarOficial(r.id)">
+                      {{ r.oficial ? 'Remover marca de oficial' : 'Marcar como resposta oficial' }}
+                    </button>
+                  }
+                  <button type="button" class="btn btn-erro btn-sm" (click)="pedirConfirmacao('resposta:' + r.id)">Excluir resposta</button>
+                </div>
+              }
+            </li>
+          } @empty {
+            <li class="card vazio">Ainda não há respostas. Seja a primeira pessoa a ajudar!</li>
+          }
+        </ul>
+      </section>
+
+      <form class="card nova" (submit)="$event.preventDefault(); responder()" novalidate>
+        <label for="resposta">Sua resposta</label>
+        <textarea id="resposta" class="input" rows="4" [formControl]="resposta" [class.invalido]="resposta.touched && resposta.invalid"></textarea>
+        @if (resposta.touched && resposta.invalid) {
+          <span class="erro-campo">Escreva pelo menos {{ respostaMinima }} caracteres.</span>
+        }
+        @if (erroAcao()) {
+          <p class="alerta alerta-erro" role="alert">{{ erroAcao() }}</p>
+        }
+        <div class="acoes">
+          <button type="submit" class="btn btn-primario" [disabled]="enviando()">{{ enviando() ? 'Enviando…' : 'Responder' }}</button>
+        </div>
+      </form>
+    }
+  }
+</section>

@@ -1,0 +1,48 @@
+<section class="container pagina">
+  <a class="voltar" routerLink="/professor">← Voltar ao painel</a>
+
+  <header class="cabecalho">
+    <h1>Meus cursos</h1>
+    <p>Acompanhe em que etapa da curadoria cada curso está.</p>
+  </header>
+
+  <div class="abas" role="group" aria-label="Filtrar por status">
+    @for (f of filtros; track f) {
+      <button type="button" class="aba" [class.ativa]="filtro() === f" [attr.aria-pressed]="filtro() === f" (click)="filtro.set(f)">
+        {{ rotuloFiltro(f) }} ({{ contar(f) }})
+      </button>
+    }
+  </div>
+
+  @if (carregando()) {
+    <p class="vazio" role="status">Carregando cursos…</p>
+  } @else if (erro()) {
+    <div class="alerta alerta-erro erro" role="alert">
+      <span>Não foi possível carregar seus cursos agora.</span>
+      <button type="button" class="btn btn-contorno btn-sm" (click)="carregar()">Tentar novamente</button>
+    </div>
+  } @else {
+    <ul class="lista">
+      @for (curso of visiveis(); track curso.id) {
+        <li class="card item">
+          <div class="linha-titulo">
+            <h2>{{ curso.titulo }}</h2>
+            <span class="chip {{ classeStatus[curso.status] }}">{{ rotulo[curso.status] }}</span>
+          </div>
+          <p class="suave">
+            {{ curso.categoria }}
+            @if (curso.enviadoEm) { · Enviado à curadoria em {{ curso.enviadoEm | date: 'dd/MM/yyyy' }} }
+          </p>
+          <div class="acoes">
+            <a class="btn btn-primario btn-sm" [routerLink]="['/professor/cursos', curso.id]">Acompanhar status</a>
+            <a class="btn btn-contorno btn-sm" [routerLink]="['/professor/cursos', curso.id, 'editar']">Editar</a>
+          </div>
+        </li>
+      } @empty {
+        <li class="card vazio">
+          {{ lista().length ? 'Nenhum curso com esse status.' : 'Você ainda não tem cursos para acompanhar.' }}
+        </li>
+      }
+    </ul>
+  }
+</section>

@@ -1,0 +1,97 @@
+.voltar {
+  display: inline-block;
+  margin-bottom: 20px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.voltar:hover {
+  text-decoration: underline;
+}
+.cabecalho {
+  margin-bottom: 20px;
+}
+.cabecalho h1 {
+  color: var(--cor-azul);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+.cabecalho p {
+  color: var(--cor-texto-2);
+  margin-top: 4px;
+}
+.abas {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.aba {
+  padding: 8px 18px;
+  border: 1.5px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-branco);
+  color: var(--cor-texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.aba.ativa {
+  border-color: var(--cor-azul);
+  background: var(--cor-azul);
+  color: var(--cor-branco);
+}
+.alerta {
+  margin-bottom: 16px;
+}
+.erro {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.item {
+  display: grid;
+  gap: 8px;
+}
+.item h2 {
+  font-size: 1.125rem;
+  color: var(--cor-azul);
+}
+.linha-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.data {
+  color: var(--cor-texto-2);
+  font-size: 0.875rem;
+}
+.motivo {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--sup-erro);
+}
+.acoes {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.confirmacao {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1.5px solid var(--cor-borda);
+  border-radius: 12px;
+  background: var(--cor-fundo);
+}
+.confirmacao label {
+  font-weight: 600;
+}

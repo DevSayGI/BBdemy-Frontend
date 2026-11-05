@@ -1,0 +1,122 @@
+<section class="container pagina">
+  <a class="voltar" routerLink="/admin/moderacao">← Voltar à fila</a>
+
+  @switch (estado()) {
+    @case ('carregando') {
+      <p class="vazio" role="status">Carregando curso…</p>
+    }
+
+    @case ('erro') {
+      <div class="alerta alerta-erro erro" role="alert">
+        <span>Não foi possível carregar o curso agora.</span>
+        <button type="button" class="btn btn-contorno btn-sm" (click)="carregar()">Tentar novamente</button>
+      </div>
+    }
+
+    @case ('nao-encontrado') {
+      <div class="card vazio">
+        <h1>Curso não encontrado</h1>
+        <a class="btn btn-primario" routerLink="/admin/moderacao">Voltar à fila</a>
+      </div>
+    }
+
+    @case ('pronto') {
+      @let c = curso()!;
+      <article class="card">
+        <header class="topo">
+          <div>
+            <span class="chip">{{ c.categoria }}</span>
+            <h1>{{ c.titulo }}</h1>
+          </div>
+          <span class="chip {{ classeStatus[c.status] }}">{{ rotulo[c.status] }}</span>
+        </header>
+
+        <dl class="dados">
+          <div>
+            <dt>Instrutor</dt>
+            <dd>{{ c.instrutor || '—' }} @if (c.matriculaInstrutor) { (Matrícula: {{ c.matriculaInstrutor }}) }</dd>
+          </div>
+          <div>
+            <dt>Unidade</dt>
+            <dd>{{ c.unidade }}</dd>
+          </div>
+          <div>
+            <dt>Enviado em</dt>
+            <dd>{{ c.enviadoEm ? (c.enviadoEm | date: 'dd/MM/yyyy') : '—' }}</dd>
+          </div>
+        </dl>
+
+        <section aria-labelledby="t-desc">
+          <h2 id="t-desc">Descrição</h2>
+          <p>{{ c.descricao || 'O instrutor não informou uma descrição.' }}</p>
+        </section>
+
+        <section aria-labelledby="t-aulas">
+          <h2 id="t-aulas">Aulas ({{ c.aulas.length }})</h2>
+          @if (c.aulas.length) {
+            <ol class="itens">
+              @for (aula of c.aulas; track $index) {
+                <li>{{ aula }}</li>
+              }
+            </ol>
+          } @else {
+            <p class="suave">Nenhuma aula cadastrada.</p>
+          }
+        </section>
+
+        <section aria-labelledby="t-mat">
+          <h2 id="t-mat">Materiais de apoio ({{ c.materiais.length }})</h2>
+          @if (c.materiais.length) {
+            <ul class="itens">
+              @for (material of c.materiais; track material) {
+                <li>{{ material }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="suave">Nenhum material enviado.</p>
+          }
+        </section>
+      </article>
+
+      <section class="card decisao" aria-labelledby="t-decisao">
+        <h2 id="t-decisao">Decisão da curadoria</h2>
+
+        @if (c.status === 'EM_REVISAO') {
+          @if (modo() === 'decidir') {
+            <p>Leia o conteúdo acima e decida se o curso pode ser publicado.</p>
+            <div class="acoes">
+              <button type="button" class="btn btn-sucesso" [disabled]="processando()" (click)="aprovar()">Aprovar curso</button>
+              <button type="button" class="btn btn-erro" [disabled]="processando()" (click)="abrirRejeicao()">Rejeitar curso</button>
+            </div>
+          } @else {
+            <div class="campo">
+              <label for="motivo">Motivo da rejeição (o instrutor vai ler)</label>
+              <textarea id="motivo" class="input" rows="4" [formControl]="motivo" [class.invalido]="motivo.touched && motivo.invalid"></textarea>
+              @if (motivo.touched && motivo.invalid) {
+                <span class="erro-campo">Explique o motivo com pelo menos {{ motivoMinimo }} caracteres.</span>
+              }
+            </div>
+            <div class="acoes">
+              <button type="button" class="btn btn-erro" [disabled]="processando()" (click)="rejeitar()">Confirmar rejeição</button>
+              <button type="button" class="btn btn-contorno" [disabled]="processando()" (click)="cancelarRejeicao()">Cancelar</button>
+            </div>
+          }
+        } @else {
+          @let d = decisao(c);
+          @if (d) {
+            <p class="alerta" [class.alerta-sucesso]="d.tipo === 'APROVADO'" [class.alerta-erro]="d.tipo === 'REJEITADO'" role="status">
+              {{ d.tipo === 'APROVADO' ? 'Aprovado' : 'Rejeitado' }} por {{ d.por }} em {{ d.em | date: 'dd/MM/yyyy' }}.
+              @if (d.motivo) { Motivo: {{ d.motivo }} }
+            </p>
+          } @else {
+            <p class="suave">Este curso não está na fila de revisão.</p>
+          }
+        }
+
+        @if (erroAcao()) {
+          <p class="alerta alerta-erro" role="alert">{{ erroAcao() }}</p>
+        }
+      </section>
+    }
+  }
+</section>

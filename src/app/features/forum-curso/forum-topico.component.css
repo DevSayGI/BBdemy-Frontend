@@ -1,0 +1,96 @@
+.voltar {
+  display: inline-block;
+  margin-bottom: 20px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.voltar:hover {
+  text-decoration: underline;
+}
+.erro {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.vazio {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.vazio h1 {
+  color: var(--cor-azul);
+  font-size: 1.5rem;
+}
+.pergunta {
+  display: grid;
+  gap: 12px;
+}
+.linha-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.linha-titulo h1 {
+  color: var(--cor-azul);
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+}
+.meta {
+  display: flex;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 0.9375rem;
+}
+.suave {
+  color: var(--cor-texto-2);
+  font-size: 0.875rem;
+}
+.texto {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.subtitulo {
+  margin: 28px 0 14px;
+  font-size: 1.125rem;
+}
+.respostas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.resposta {
+  display: grid;
+  gap: 10px;
+}
+.resposta.oficial {
+  border-color: var(--cor-sucesso);
+  background: var(--sup-sucesso);
+}
+.acoes {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.confirmacao {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--cor-borda);
+  border-radius: 12px;
+  background: var(--cor-fundo);
+}
+.nova {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+.nova label {
+  font-weight: 600;
+}
+textarea.input {
+  resize: vertical;
+}
