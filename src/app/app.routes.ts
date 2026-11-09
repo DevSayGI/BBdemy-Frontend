@@ -86,8 +86,10 @@ export const routes: Routes = [
           {
             path: 'cursos/:id',
             title: 'Curso | BBdemy',
-            data: { titulo: 'Página do curso' },
-            loadComponent: emConstrucao,
+            loadComponent: () =>
+              import('./features/cursos/detalhe/curso-detalhe.component').then(
+                (m) => m.CursoDetalheComponent,
+              ),
           },
           {
             path: 'acompanhamento',
