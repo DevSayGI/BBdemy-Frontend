@@ -3,8 +3,10 @@
 
   <header class="secao-cabecalho cabecalho">
     <div>
-      <h1>{{ cursoId() ? 'Editar curso' : 'Criar novo curso' }}</h1>
-      <p>Preencha os dados, salve como rascunho e envie para aprovação quando estiver pronto.</p>
+      <h1>{{ !editavel() ? 'Dados do curso' : cursoId() ? 'Editar curso' : 'Criar novo curso' }}</h1>
+      @if (editavel()) {
+        <p>Preencha os dados, salve como rascunho e envie para aprovação quando estiver pronto.</p>
+      }
     </div>
     @if (infoStatus(); as info) {
       <span class="chip {{ info.classe }}">{{ info.rotulo }}</span>
@@ -91,63 +93,7 @@
         </section>
       </form>
 
-      <section class="card bloco" aria-labelledby="titulo-aulas">
-        <h2 id="titulo-aulas">Aulas</h2>
-        <ul class="lista">
-          @for (aula of aulas(); track aula.id; let i = $index) {
-            <li>
-              <span>{{ i + 1 }}. {{ aula.titulo }}</span>
-              @if (editavel()) {
-                <button type="button" class="btn btn-texto btn-sm" (click)="removerAula(aula.id)">Remover</button>
-              }
-            </li>
-          } @empty {
-            <li class="sem-itens">Nenhuma aula adicionada.</li>
-          }
-        </ul>
-        @if (editavel()) {
-          <div class="adicionar">
-            <input
-              #novaAula
-              id="nova-aula"
-              class="input"
-              type="text"
-              aria-label="Título da nova aula"
-              placeholder="Título da aula"
-              (keydown.enter)="$event.preventDefault(); adicionarAula(novaAula)"
-            />
-            <button type="button" class="btn btn-contorno" (click)="adicionarAula(novaAula)">Adicionar aula</button>
-          </div>
-        }
-      </section>
-
-      <section class="card bloco" aria-labelledby="titulo-materiais">
-        <h2 id="titulo-materiais">Materiais</h2>
-        <ul class="lista">
-          @for (material of materiais(); track material.id) {
-            <li>
-              <span>{{ material.nome }}</span>
-              @if (editavel()) {
-                <button type="button" class="btn btn-texto btn-sm" (click)="removerMaterial(material.id)">Remover</button>
-              }
-            </li>
-          } @empty {
-            <li class="sem-itens">Nenhum material adicionado.</li>
-          }
-        </ul>
-        @if (editavel()) {
-          <div class="adicionar">
-            <input #novoNome class="input" type="text" aria-label="Nome do material" placeholder="Nome do material" />
-            <input #novaUrl class="input" type="url" aria-label="Link do material" placeholder="https://…" />
-            <button type="button" class="btn btn-contorno" (click)="adicionarMaterial(novoNome, novaUrl)">
-              Adicionar material
-            </button>
-          </div>
-          @if (erroMaterial()) {
-            <span class="erro-campo">Informe o nome e um link começando com http:// ou https://.</span>
-          }
-        }
-      </section>
+      <app-estrutura-curso [(aulas)]="aulas" [(materiais)]="materiais" [editavel]="editavel()" />
 
       @if (editavel()) {
         <div class="acoes">

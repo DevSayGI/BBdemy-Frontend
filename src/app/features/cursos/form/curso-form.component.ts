@@ -7,6 +7,7 @@
 
 import { Location } from '@angular/common';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -14,14 +15,15 @@ import { StatusCurso } from '../../home/home.models';
 import { STATUS_CURSO } from '../../home/professor/home-professor.component';
 import { CursoDataService } from '../curso-data.service';
 import { Aula, CursoDetalhe, CursoEdicao, Material } from '../curso.models';
-import { CATEGORIAS, podeEditar, problemasDeEnvio, urlValida } from './curso-form.regras';
+import { CATEGORIAS, podeEditar, problemasDeEnvio } from './curso-form.regras';
+import { EstruturaCursoComponent } from './estrutura/estrutura-curso.component';
 
 type Carregamento = 'carregando' | 'pronto' | 'erro';
 type Acao = 'ocioso' | 'salvando' | 'enviando';
 
 @Component({
   selector: 'app-curso-form',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, EstruturaCursoComponent],
   templateUrl: './curso-form.component.html',
   styleUrl: './curso-form.component.css',
 })
@@ -43,7 +45,6 @@ export class CursoFormComponent {
   protected readonly mensagem = signal<string | null>(null);
   protected readonly erro = signal<string | null>(null);
   protected readonly problemas = signal<string[]>([]);
-  protected readonly erroMaterial = signal(false);
 
   protected readonly editavel = computed(() => podeEditar(this.status()));
   protected readonly infoStatus = computed(() => {
@@ -58,13 +59,19 @@ export class CursoFormComponent {
     categoria: [''],
   });
 
-  private proximoId = 1;
-
   constructor() {
     effect(() => {
       const id = this.id();
       untracked(() => (id ? this.carregar(id) : this.carregamento.set('pronto')));
     });
+
+    // A lista de problemas vale para o que foi enviado: mudou algo, ela sai da tela.
+    effect(() => {
+      this.aulas();
+      this.materiais();
+      this.problemas.set([]);
+    });
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.problemas.set([]));
   }
 
   protected carregar(id: string = this.id() ?? ''): void {
@@ -84,44 +91,6 @@ export class CursoFormComponent {
   protected tituloInvalido(): boolean {
     const c = this.form.controls.titulo;
     return c.invalid && c.touched;
-  }
-
-  protected adicionarAula(campo: HTMLInputElement): void {
-    const titulo = campo.value.trim();
-    if (!titulo) return;
-    this.aulas.update((aulas) => [
-      ...aulas,
-      { id: this.novoId('aula'), titulo, tipo: 'TEXTO', videoUrl: null, duracaoMin: null },
-    ]);
-    campo.value = '';
-    campo.focus();
-  }
-
-  protected removerAula(id: string): void {
-    this.aulas.update((aulas) => aulas.filter((a) => a.id !== id));
-  }
-
-  protected adicionarMaterial(nome: HTMLInputElement, url: HTMLInputElement): void {
-    const valido = !!nome.value.trim() && urlValida(url.value);
-    this.erroMaterial.set(!valido);
-    if (!valido) return;
-    this.materiais.update((materiais) => [
-      ...materiais,
-      {
-        id: this.novoId('material'),
-        nome: nome.value.trim(),
-        tipo: 'LINK',
-        url: url.value.trim(),
-        aulaId: null,
-      },
-    ]);
-    nome.value = '';
-    url.value = '';
-    nome.focus();
-  }
-
-  protected removerMaterial(id: string): void {
-    this.materiais.update((materiais) => materiais.filter((m) => m.id !== id));
   }
 
   protected salvarRascunho(): void {
@@ -187,9 +156,5 @@ export class CursoFormComponent {
       aulas: this.aulas(),
       materiais: this.materiais(),
     };
-  }
-
-  private novoId(prefixo: string): string {
-    return `${prefixo}-${Date.now()}-${this.proximoId++}`;
   }
 }

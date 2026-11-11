@@ -1,0 +1,206 @@
+@if (editavel()) {
+  <section class="card bloco" aria-labelledby="titulo-aulas">
+    <h2 id="titulo-aulas">Aulas</h2>
+
+    @if (aulas().length === 0) {
+      <p class="sem-itens">Nenhuma aula adicionada.</p>
+    }
+    <ol class="itens">
+      @for (aula of aulas(); track aula.id; let i = $index; let primeira = $first; let ultima = $last) {
+        <li class="item aula-item">
+          <div class="item-topo">
+            <span class="numero">{{ i + 1 }}</span>
+            <input
+              class="input"
+              type="text"
+              [attr.aria-label]="'Título da aula ' + (i + 1)"
+              [value]="aula.titulo"
+              (input)="alterarAula(aula.id, { titulo: titulo.value })"
+              #titulo
+            />
+            <div class="botoes">
+              <button type="button" class="btn btn-texto btn-sm" [disabled]="primeira"
+                [attr.aria-label]="'Subir a aula ' + aula.titulo" (click)="moverAula(i, -1)">↑</button>
+              <button type="button" class="btn btn-texto btn-sm" [disabled]="ultima"
+                [attr.aria-label]="'Descer a aula ' + aula.titulo" (click)="moverAula(i, 1)">↓</button>
+              <button type="button" class="btn btn-texto btn-sm remover"
+                [attr.aria-label]="'Remover a aula ' + aula.titulo" (click)="removerAula(aula.id)">Remover</button>
+            </div>
+          </div>
+          <div class="item-campos">
+            <div class="campo">
+              <label [for]="'tipo-' + aula.id">Tipo</label>
+              <select #tipo class="input" [id]="'tipo-' + aula.id" (change)="alterarTipo(aula.id, tipo.value)">
+                <option value="VIDEO" [selected]="aula.tipo === 'VIDEO'">Vídeo</option>
+                <option value="TEXTO" [selected]="aula.tipo === 'TEXTO'">Texto</option>
+              </select>
+            </div>
+            @if (aula.tipo === 'VIDEO') {
+              <div class="campo campo-largo">
+                <label [for]="'video-' + aula.id">Link do vídeo</label>
+                <input
+                  #video
+                  class="input"
+                  type="url"
+                  placeholder="https://…"
+                  [id]="'video-' + aula.id"
+                  [value]="aula.videoUrl ?? ''"
+                  [class.invalido]="!!aula.videoUrl && !linkValido(aula.videoUrl)"
+                  (input)="alterarAula(aula.id, { videoUrl: video.value.trim() || null })"
+                />
+              </div>
+            }
+            <div class="campo">
+              <label [for]="'duracao-' + aula.id">Duração (min)</label>
+              <input
+                #duracao
+                class="input"
+                type="number"
+                min="1"
+                [id]="'duracao-' + aula.id"
+                [value]="aula.duracaoMin ?? ''"
+                (input)="alterarDuracao(aula.id, duracao.value)"
+              />
+            </div>
+          </div>
+        </li>
+      }
+    </ol>
+
+    <div class="adicionar">
+      <input
+        #novaAula
+        id="nova-aula"
+        class="input"
+        type="text"
+        aria-label="Título da nova aula"
+        placeholder="Título da aula"
+        (keydown.enter)="$event.preventDefault(); adicionarAula(novaAula)"
+      />
+      <button type="button" class="btn btn-contorno" (click)="adicionarAula(novaAula)">Adicionar aula</button>
+    </div>
+  </section>
+
+  <section class="card bloco" aria-labelledby="titulo-materiais">
+    <h2 id="titulo-materiais">Materiais</h2>
+
+    @if (materiais().length === 0) {
+      <p class="sem-itens">Nenhum material adicionado.</p>
+    }
+    <ul class="itens">
+      @for (material of materiais(); track material.id; let i = $index; let primeira = $first; let ultima = $last) {
+        <li class="item material-item">
+          <div class="item-topo">
+            <input
+              #nome
+              class="input"
+              type="text"
+              [attr.aria-label]="'Nome do material ' + (i + 1)"
+              [value]="material.nome"
+              (input)="alterarMaterial(material.id, { nome: nome.value })"
+            />
+            <div class="botoes">
+              <button type="button" class="btn btn-texto btn-sm" [disabled]="primeira"
+                [attr.aria-label]="'Subir o material ' + material.nome" (click)="moverMaterial(i, -1)">↑</button>
+              <button type="button" class="btn btn-texto btn-sm" [disabled]="ultima"
+                [attr.aria-label]="'Descer o material ' + material.nome" (click)="moverMaterial(i, 1)">↓</button>
+              <button type="button" class="btn btn-texto btn-sm remover"
+                [attr.aria-label]="'Remover o material ' + material.nome" (click)="removerMaterial(material.id)">Remover</button>
+            </div>
+          </div>
+          <div class="item-campos">
+            <div class="campo">
+              <label [for]="'tipo-' + material.id">Tipo</label>
+              <select #tipoMaterial class="input" [id]="'tipo-' + material.id"
+                (change)="alterarTipoMaterial(material.id, tipoMaterial.value)">
+                @for (t of tiposMaterial; track t) {
+                  <option [value]="t" [selected]="material.tipo === t">{{ rotuloMaterial[t] }}</option>
+                }
+              </select>
+            </div>
+            <div class="campo campo-largo">
+              <label [for]="'url-' + material.id">Link</label>
+              <input
+                #link
+                class="input"
+                type="url"
+                [id]="'url-' + material.id"
+                [value]="material.url"
+                [class.invalido]="!linkValido(material.url)"
+                (input)="alterarMaterial(material.id, { url: link.value.trim() })"
+              />
+            </div>
+            <div class="campo">
+              <label [for]="'aula-' + material.id">Pertence a</label>
+              <select #vinculo class="input" [id]="'aula-' + material.id"
+                (change)="alterarMaterial(material.id, { aulaId: vinculo.value || null })">
+                <option value="" [selected]="material.aulaId === null">Curso todo</option>
+                @for (aula of aulas(); track aula.id; let n = $index) {
+                  <option [value]="aula.id" [selected]="material.aulaId === aula.id">Aula {{ n + 1 }}: {{ aula.titulo }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+
+    <div class="adicionar">
+      <input #novoNome class="input" type="text" aria-label="Nome do material" placeholder="Nome do material" />
+      <input #novaUrl class="input" type="url" aria-label="Link do material" placeholder="https://…" />
+      <button type="button" class="btn btn-contorno" (click)="adicionarMaterial(novoNome, novaUrl)">
+        Adicionar material
+      </button>
+    </div>
+    @if (erroMaterial()) {
+      <span class="erro-campo">Informe o nome e um link começando com http:// ou https://.</span>
+    }
+  </section>
+}
+
+<section class="card bloco previa" aria-labelledby="titulo-estrutura">
+  <h2 id="titulo-estrutura">Estrutura do curso</h2>
+  <div class="resumo">
+    <span class="chip">{{ resumo().aulas }} {{ resumo().aulas === 1 ? 'aula' : 'aulas' }}</span>
+    <span class="chip chip-neutro">{{ resumo().videos }} {{ resumo().videos === 1 ? 'vídeo' : 'vídeos' }}</span>
+    <span class="chip chip-neutro">{{ resumo().minutos }} min</span>
+    <span class="chip chip-neutro">{{ resumo().materiais }} {{ resumo().materiais === 1 ? 'material' : 'materiais' }}</span>
+  </div>
+
+  @if (aulas().length === 0 && materiais().length === 0) {
+    <p class="sem-itens">A estrutura aparece aqui conforme você adiciona aulas e materiais.</p>
+  }
+
+  <ol class="arvore">
+    @for (aula of aulas(); track aula.id) {
+      <li>
+        <strong>{{ aula.titulo || 'Aula sem título' }}</strong>
+        <small>
+          {{ aula.tipo === 'VIDEO' ? 'Vídeo' : 'Texto' }}
+          @if (aula.duracaoMin) {
+            · {{ aula.duracaoMin }} min
+          }
+        </small>
+        @if (aula.tipo === 'VIDEO' && !linkValido(aula.videoUrl)) {
+          <span class="chip chip-aviso">Falta o link do vídeo</span>
+        }
+        @if (materiaisDaAula(aula.id).length > 0) {
+          <ul>
+            @for (m of materiaisDaAula(aula.id); track m.id) {
+              <li>{{ m.nome }} <small>{{ rotuloMaterial[m.tipo] }}</small></li>
+            }
+          </ul>
+        }
+      </li>
+    }
+  </ol>
+
+  @if (materiaisGerais().length > 0) {
+    <h3>Materiais do curso todo</h3>
+    <ul class="gerais">
+      @for (m of materiaisGerais(); track m.id) {
+        <li>{{ m.nome }} <small>{{ rotuloMaterial[m.tipo] }}</small></li>
+      }
+    </ul>
+  }
+</section>

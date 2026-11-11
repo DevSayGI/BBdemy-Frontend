@@ -113,6 +113,14 @@ describe('CursoFormComponent (FE-8)', () => {
     expect(el.textContent).toContain('Adicione pelo menos uma aula');
   });
 
+  it('a lista de problemas some quando o instrutor corrige algo', () => {
+    const { el, preencher, clicar } = montar();
+    clicar('Enviar para aprovação');
+    expect(el.querySelector('[role="alert"]')).not.toBeNull();
+    preencher('#titulo', 'Curso');
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+  });
+
   it('curso completo vai para revisão e deixa de ser editável', () => {
     const { el, salvar, clicar } = montar({ id: 'p3' });
     clicar('Enviar para aprovação');
