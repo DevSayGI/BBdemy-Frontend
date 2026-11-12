@@ -1,0 +1,104 @@
+<section class="container pagina">
+  <a class="voltar" routerLink="/professor/cursos">← Meus cursos</a>
+
+  @switch (estado()) {
+    @case ('carregando') {
+      <p class="vazio" role="status">Carregando status…</p>
+    }
+
+    @case ('erro') {
+      <div class="alerta alerta-erro erro" role="alert">
+        <span>Não foi possível carregar o curso agora.</span>
+        <button type="button" class="btn btn-contorno btn-sm" (click)="carregar()">Tentar novamente</button>
+      </div>
+    }
+
+    @case ('nao-encontrado') {
+      <div class="card vazio">
+        <h1>Curso não encontrado</h1>
+        <a class="btn btn-primario" routerLink="/professor/cursos">Ver meus cursos</a>
+      </div>
+    }
+
+    @case ('sem-permissao') {
+      <div class="card vazio">
+        <h1>Você não pode acompanhar este curso</h1>
+        <p>Somente o instrutor responsável vê o status de um curso.</p>
+        <a class="btn btn-primario" routerLink="/professor/cursos">Ver meus cursos</a>
+      </div>
+    }
+
+    @case ('pronto') {
+      @let c = curso()!;
+
+      @if (aviso) {
+        <p class="alerta alerta-sucesso" role="status">{{ aviso }}</p>
+      }
+
+      <article class="card topo">
+        <div>
+          <span class="chip">{{ c.categoria }}</span>
+          <h1>{{ c.titulo }}</h1>
+        </div>
+        <span class="chip {{ classeStatus[c.status] }} grande">{{ rotulo[c.status] }}</span>
+      </article>
+
+      <ol class="etapas" aria-label="Etapas do curso">
+        @for (etapa of etapas(); track etapa.rotulo) {
+          <li class="etapa {{ etapa.estado }}" [attr.aria-current]="etapa.estado === 'atual' ? 'step' : null">
+            <span class="marca" aria-hidden="true">{{ etapa.estado === 'feita' ? '✓' : etapa.estado === 'erro' ? '!' : $index + 1 }}</span>
+            <span>{{ etapa.rotulo }}</span>
+          </li>
+        }
+      </ol>
+
+      @switch (c.status) {
+        @case ('RASCUNHO') {
+          <p class="alerta alerta-info">Este curso ainda é um rascunho. Edite e envie para a curadoria quando estiver pronto.</p>
+        }
+        @case ('EM_REVISAO') {
+          <p class="alerta alerta-aviso">
+            O curso está aguardando a análise da curadoria desde {{ c.enviadoEm | date: 'dd/MM/yyyy' }}.
+            Assim que houver uma decisão, ela aparece aqui.
+          </p>
+        }
+        @case ('PUBLICADO') {
+          <p class="alerta alerta-sucesso">O curso foi aprovado e está publicado no catálogo.</p>
+        }
+        @case ('REJEITADO') {
+          <div class="card rejeicao">
+            <h2>A curadoria pediu ajustes</h2>
+            <p class="motivo">{{ decisao()?.motivo || 'Nenhum motivo foi informado.' }}</p>
+            <p class="suave">Avaliado por {{ decisao()?.por }} em {{ decisao()?.em | date: 'dd/MM/yyyy' }}</p>
+            <a class="btn btn-primario" [routerLink]="['/professor/cursos', c.id, 'editar']">Editar e reenviar</a>
+          </div>
+        }
+      }
+
+      <section class="card" aria-labelledby="t-historico">
+        <h2 id="t-historico">Linha do tempo</h2>
+        @if (linhaDoTempo().length) {
+          <ol class="tempo">
+            @for (evento of linhaDoTempo(); track evento.em + evento.tipo) {
+              <li class="evento {{ evento.tipo }}">
+                <strong>{{ rotuloEvento[evento.tipo] }}</strong>
+                <span class="suave">{{ evento.por }} · {{ evento.em | date: 'dd/MM/yyyy HH:mm' }}</span>
+                @if (evento.motivo) {
+                  <span class="motivo-evento">Motivo: {{ evento.motivo }}</span>
+                }
+              </li>
+            }
+          </ol>
+        } @else {
+          <!-- TODO(BE): falta o back-end: histórico do curso (quem enviou, aprovou ou rejeitou e quando). -->
+          <p class="suave">Ainda não há eventos registrados para este curso.</p>
+        }
+      </section>
+
+      <div class="acoes">
+        <a class="btn btn-primario" [routerLink]="['/professor/cursos', c.id, 'editar']">Editar curso</a>
+        <a class="btn btn-contorno" [routerLink]="['/professor/cursos', c.id, 'forum']">Fórum do curso</a>
+      </div>
+    }
+  }
+</section>

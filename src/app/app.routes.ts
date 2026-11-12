@@ -8,6 +8,33 @@ const emConstrucao = () =>
 
 const cursoForm = () =>
   import('./features/cursos/form/curso-form.component').then((m) => m.CursoFormComponent);
+const edicaoCurso = () =>
+  import('./features/edicao-curso/edicao-curso.component')
+    .then((m) => m.EdicaoCursoComponent);
+
+const filaCuradoria = () =>
+  import('./features/curadoria/fila-curadoria.component')
+    .then((m) => m.FilaCuradoriaComponent);
+
+const revisaoCurso = () =>
+  import('./features/curadoria/revisao-curso.component')
+    .then((m) => m.RevisaoCursoComponent);
+
+const statusCurso = () =>
+  import('./features/status-curso/status-curso.component')
+    .then((m) => m.StatusCursoComponent);
+
+const meusCursosStatus = () =>
+  import('./features/status-curso/meus-cursos-status.component')
+    .then((m) => m.MeusCursosStatusComponent);
+
+const forumLista = () =>
+  import('./features/forum-curso/forum-lista.component')
+    .then((m) => m.ForumListaComponent);
+
+const forumTopico = () =>
+  import('./features/forum-curso/forum-topico.component')
+    .then((m) => m.ForumTopicoComponent);
 
 export const routes: Routes = [
   {
@@ -49,6 +76,16 @@ export const routes: Routes = [
             loadComponent: emConstrucao,
           },
           {
+            path: 'cursos/:id/forum/:topicoId',
+            title: 'Tópico do fórum | BBdemy',
+            loadComponent: forumTopico,
+          },
+          {
+            path: 'cursos/:id/forum',
+            title: 'Fórum do curso | BBdemy',
+            loadComponent: forumLista,
+          },
+          {
             path: 'cursos/:id',
             title: 'Curso | BBdemy',
             loadComponent: () =>
@@ -65,7 +102,7 @@ export const routes: Routes = [
           {
             path: 'perfil',
             title: 'Meu perfil | BBdemy',
-            loadComponent: () => 
+            loadComponent: () =>
               import('./components/perfil/perfil.component').then((m) => m.PerfilComponent),
           },
         ],
@@ -87,7 +124,7 @@ export const routes: Routes = [
             path: 'cursos',
             title: 'Meus cursos | BBdemy',
             data: { titulo: 'Gerenciar meus cursos' },
-            loadComponent: emConstrucao,
+            loadComponent: meusCursosStatus,
           },
           {
             path: 'cursos/novo',
@@ -97,13 +134,24 @@ export const routes: Routes = [
           {
             path: 'cursos/:id/editar',
             title: 'Editar curso | BBdemy',
+            data: { titulo: 'Editar curso' },
             loadComponent: cursoForm,
+          },
+          {
+            path: 'cursos/:id/forum/:topicoId',
+            title: 'Tópico do fórum | BBdemy',
+            loadComponent: forumTopico,
+          },
+          {
+            path: 'cursos/:id/forum',
+            title: 'Fórum do curso | BBdemy',
+            loadComponent: forumLista,
           },
           {
             path: 'cursos/:id',
             title: 'Curso | BBdemy',
             data: { titulo: 'Detalhes do curso' },
-            loadComponent: emConstrucao,
+            loadComponent: statusCurso,
           },
           {
             path: 'perfil',
@@ -130,13 +178,13 @@ export const routes: Routes = [
             path: 'moderacao',
             title: 'Moderação | BBdemy',
             data: { titulo: 'Fila de moderação de cursos' },
-            loadComponent: emConstrucao,
+            loadComponent: filaCuradoria,
           },
           {
             path: 'moderacao/:id',
             title: 'Revisar curso | BBdemy',
             data: { titulo: 'Revisão de curso' },
-            loadComponent: emConstrucao,
+            loadComponent: revisaoCurso,
           },
           {
             path: 'usuarios',
@@ -147,7 +195,7 @@ export const routes: Routes = [
           {
             path: 'perfil',
             title: 'Perfil | BBdemy',
-            loadComponent: () => 
+            loadComponent: () =>
               import('./components/perfil/perfil.component').then((m) => m.PerfilComponent),
           },
         ],
