@@ -1,0 +1,110 @@
+<section class="container pagina">
+  <a class="btn btn-texto voltar" routerLink="/professor">← Voltar ao painel</a>
+
+  <header class="secao-cabecalho cabecalho">
+    <div>
+      <h1>{{ !editavel() ? 'Dados do curso' : cursoId() ? 'Editar curso' : 'Criar novo curso' }}</h1>
+      @if (editavel()) {
+        <p>Preencha os dados, salve como rascunho e envie para aprovação quando estiver pronto.</p>
+      }
+    </div>
+    @if (infoStatus(); as info) {
+      <span class="chip {{ info.classe }}">{{ info.rotulo }}</span>
+    }
+  </header>
+
+  @switch (carregamento()) {
+    @case ('carregando') {
+      <p class="vazio" role="status">Carregando curso…</p>
+    }
+
+    @case ('erro') {
+      <div class="alerta alerta-erro erro" role="alert">
+        <span>Não foi possível carregar o curso agora.</span>
+        <button type="button" class="btn btn-contorno btn-sm" (click)="carregar()">Tentar novamente</button>
+      </div>
+    }
+
+    @case ('pronto') {
+      <div aria-live="polite" class="avisos">
+        @if (mensagem(); as texto) {
+          <div class="alerta alerta-sucesso" role="status">{{ texto }}</div>
+        }
+        @if (erro(); as texto) {
+          <div class="alerta alerta-erro" role="alert">{{ texto }}</div>
+        }
+        @if (problemas().length > 0) {
+          <div class="alerta alerta-erro" role="alert">
+            <ul class="problemas">
+              @for (problema of problemas(); track problema) {
+                <li>{{ problema }}</li>
+              }
+            </ul>
+          </div>
+        }
+        @if (!editavel() && !mensagem()) {
+          <div class="alerta alerta-info">
+            Este curso não pode ser editado enquanto estiver {{ status() === 'PUBLICADO' ? 'publicado' : 'em revisão' }}.
+          </div>
+        }
+      </div>
+
+      <form [formGroup]="form" novalidate (submit)="$event.preventDefault()">
+        <section class="card bloco" aria-labelledby="titulo-dados">
+          <h2 id="titulo-dados">Dados do curso</h2>
+
+          <div class="campo">
+            <label for="titulo">Título</label>
+            <input
+              id="titulo"
+              class="input"
+              type="text"
+              formControlName="titulo"
+              maxlength="120"
+              placeholder="Ex.: Python para Automação"
+              [class.invalido]="tituloInvalido()"
+              [attr.aria-invalid]="tituloInvalido()"
+            />
+            @if (tituloInvalido()) {
+              <span class="erro-campo">Informe o título do curso.</span>
+            }
+          </div>
+
+          <div class="campo">
+            <label for="descricao">Descrição</label>
+            <textarea
+              id="descricao"
+              class="input"
+              rows="4"
+              formControlName="descricao"
+              placeholder="O que o aluno vai aprender neste curso?"
+            ></textarea>
+          </div>
+
+          <div class="campo">
+            <label for="categoria">Categoria</label>
+            <select id="categoria" class="input" formControlName="categoria">
+              <option value="">Selecione…</option>
+              @for (categoria of categorias; track categoria) {
+                <option [value]="categoria">{{ categoria }}</option>
+              }
+            </select>
+          </div>
+        </section>
+      </form>
+
+      <app-estrutura-curso [(aulas)]="aulas" [(materiais)]="materiais" [editavel]="editavel()" />
+
+      @if (editavel()) {
+        <div class="acoes">
+          <button type="button" class="btn btn-contorno" [disabled]="acao() !== 'ocioso'" (click)="salvarRascunho()">
+            {{ acao() === 'salvando' ? 'Salvando…' : 'Salvar rascunho' }}
+          </button>
+          <button type="button" class="btn btn-primario" [disabled]="acao() !== 'ocioso'" (click)="enviarParaAprovacao()">
+            {{ acao() === 'enviando' ? 'Enviando…' : 'Enviar para aprovação' }}
+          </button>
+        </div>
+      }
+    }
+  }
+</section>

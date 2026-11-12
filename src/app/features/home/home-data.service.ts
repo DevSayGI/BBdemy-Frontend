@@ -1,8 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, delay, of } from 'rxjs';
+import { Observable, defer, delay, of } from 'rxjs';
 
 import { API_URL, USE_MOCK_API } from '../../core/api.config';
+import { AuthService } from '../../core/auth/auth.service';
+import { MockCursosStore } from '../cursos/curso.mock';
 import { CursoDoProfessor, CursoEmAndamento, CursoPendente, ResumoAdmin } from './home.models';
 
 /**
@@ -13,6 +15,8 @@ import { CursoDoProfessor, CursoEmAndamento, CursoPendente, ResumoAdmin } from '
 @Injectable({ providedIn: 'root' })
 export class HomeDataService {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
+  private readonly mockCursos = inject(MockCursosStore);
 
   cursosEmAndamento(): Observable<CursoEmAndamento[]> {
     return USE_MOCK_API
@@ -22,8 +26,8 @@ export class HomeDataService {
 
   cursosDoProfessor(): Observable<CursoDoProfessor[]> {
     return USE_MOCK_API
-      ? simular(MOCK_PROFESSOR)
-      : this.http.get<CursoDoProfessor[]>(`${API_URL}/instrutores/me/cursos`);
+      ? defer(() => simular(this.mockCursos.doInstrutor(this.auth.usuario()?.id ?? '')))
+      :this.http.get<CursoDoProfessor[]>(`${API_URL}/instrutores/me/cursos`);
   }
 
   resumoAdmin(): Observable<ResumoAdmin> {
@@ -67,30 +71,6 @@ const MOCK_EM_ANDAMENTO: CursoEmAndamento[] = [
     progresso: 90,
     avaliacaoMedia: 4.5,
     totalAvaliacoes: 54,
-  },
-];
-
-const MOCK_PROFESSOR: CursoDoProfessor[] = [
-  {
-    id: 'p1',
-    titulo: 'Python para Automação',
-    status: 'PUBLICADO',
-    alunosInscritos: 412,
-    avaliacaoMedia: 4.5,
-  },
-  {
-    id: 'p2',
-    titulo: 'Introdução ao Novo Sistema de Crédito',
-    status: 'EM_REVISAO',
-    alunosInscritos: 0,
-    avaliacaoMedia: null,
-  },
-  {
-    id: 'p3',
-    titulo: 'Excel Avançado para Análises',
-    status: 'RASCUNHO',
-    alunosInscritos: 0,
-    avaliacaoMedia: null,
   },
 ];
 

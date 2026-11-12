@@ -1,0 +1,43 @@
+.voltar {
+  margin: 0 0 16px -8px;
+}
+.cabecalho h1 {
+  color: var(--cor-azul);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+.cabecalho p {
+  color: var(--cor-texto-2);
+  margin-top: 4px;
+}
+.erro {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.avisos {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.problemas {
+  margin: 0;
+  padding-left: 18px;
+}
+.bloco {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.bloco h2 {
+  color: var(--cor-azul);
+  font-size: 1.1875rem;
+}
+textarea.input {
+  resize: vertical;
+}
+.acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}

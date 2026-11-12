@@ -55,3 +55,12 @@ export interface CursoDetalhe {
   /** O aluno logado já iniciou este curso? */
   iniciado: boolean;
 }
+
+/** O que o instrutor preenche na tela de criação/edição (FE-8). */
+export interface CursoEdicao {
+  titulo: string;
+  descricao: string;
+  categoria: string;
+  aulas: Aula[];
+  materiais: Material[];
+}
