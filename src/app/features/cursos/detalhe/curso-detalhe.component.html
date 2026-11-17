@@ -54,7 +54,7 @@
               <button type="button" class="btn btn-primario cta" [disabled]="iniciando()" (click)="iniciar()">
                 {{ iniciando() ? 'Iniciando…' : 'Iniciar curso' }}
               </button>
-            } @else if (!aulaAberta()) {
+            } @else {
               <button type="button" class="btn btn-primario cta" (click)="continuar()">Continuar curso</button>
             }
             @if (erroAoIniciar()) {
@@ -64,31 +64,6 @@
             }
           </div>
         </header>
-
-        @if (aulaAberta(); as aula) {
-          <section class="card aula-aberta" aria-labelledby="titulo-aula">
-            <span class="chip">{{ aula.tipo === 'VIDEO' ? 'Vídeo' : 'Texto' }}</span>
-            <h2 id="titulo-aula">{{ aula.titulo }}</h2>
-            @if (aula.tipo === 'VIDEO' && aula.videoUrl) {
-              <a class="btn btn-destaque" [href]="aula.videoUrl" target="_blank" rel="noopener noreferrer">
-                Assistir vídeo
-              </a>
-            } @else {
-              <p class="sem-video">Esta aula não tem vídeo. Use os materiais do curso para acompanhá-la.</p>
-            }
-            @if (materiaisDaAula().length > 0) {
-              <h3>Materiais desta aula</h3>
-              <ul class="materiais">
-                @for (m of materiaisDaAula(); track m.id) {
-                  <li>
-                    <a [href]="m.url" target="_blank" rel="noopener noreferrer">{{ m.nome }}</a>
-                    <span class="chip chip-neutro">{{ rotuloMaterial[m.tipo] }}</span>
-                  </li>
-                }
-              </ul>
-            }
-          </section>
-        }
 
         <div class="colunas">
           <section class="card" aria-labelledby="titulo-conteudo">
@@ -103,8 +78,6 @@
                       <button
                         type="button"
                         class="aula"
-                        [class.atual]="aulaAberta()?.id === aula.id"
-                        [attr.aria-current]="aulaAberta()?.id === aula.id ? 'true' : null"
                         (click)="abrirAula(aula)"
                       >
                         <span class="numero">{{ i + 1 }}</span>

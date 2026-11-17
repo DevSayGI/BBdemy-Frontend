@@ -78,9 +78,7 @@ export class AprendizadoService {
     return defer(() => {
       const registros = this.ler();
       return of(
-        this.mock
-          .listar()
-          .filter((c) => registros[c.id as string])
+        this.inscritos(registros)
           .map((c) => ({
             id: c.id as string,
             titulo: c.titulo || '',
@@ -95,25 +93,15 @@ export class AprendizadoService {
     if (!this.demonstracao)
       return this.http.get<Recomendacao[]>(`${API_URL}/alunos/me/recomendacoes`);
     return defer(() => {
-      const registros = this.ler();
-      const titulosIniciados = new Set(
-        this.mock
-          .listar()
-          .filter((c) => registros[c.id as string])
-          .map((c) => c.titulo),
-      );
+      const inscritos = this.inscritos(this.ler());
+      const titulosIniciados = new Set(inscritos.map((c) => c.titulo));
+      const categorias = new Set(inscritos.map((c) => c.categoria));
+      // Os ids c1/p1 são cópias dos cursos do catálogo usadas pelas Homes do mock.
       const cursos = this.mock
         .listar()
         .filter((c) => !/^[cp]\d+$/.test(c.id as string) && !titulosIniciados.has(c.titulo));
-      const categorias = new Set(
-        this.mock
-          .listar()
-          .filter((c) => registros[c.id as string])
-          .map((c) => c.categoria),
-      );
       return of(
         cursos
-          .filter((c) => !registros[c.id as string])
           .sort((a, b) => Number(categorias.has(b.categoria)) - Number(categorias.has(a.categoria)))
           .slice(0, 3)
           .map((c) => ({
@@ -127,6 +115,11 @@ export class AprendizadoService {
       );
     });
   }
+  /** Cursos em que o aluno se inscreveu ou já abriu alguma aula. */
+  private inscritos(registros: Record<string, ProgressoCurso>) {
+    return this.mock.listar().filter((c) => c.iniciado || registros[c.id as string]);
+  }
+
   private chave(): string {
     return `bbdemy.aprendizado.v1.${this.auth.usuario()?.id ?? 'anonimo'}`;
   }

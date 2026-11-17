@@ -12,7 +12,7 @@
       @if (!curso()) {
         <a class="btn btn-contorno" [routerLink]="['/aluno/cursos', id()]">Voltar ao curso</a>
       } @else {
-        <button class="btn btn-contorno" (click)="salvar(false)" [disabled]="salvando()">
+        <button class="btn btn-contorno" (click)="repetir()" [disabled]="salvando()">
           Tentar novamente
         </button>
       }
@@ -132,7 +132,7 @@
                   <li>
                     @if (seguro(m.url); as url) {
                       <a [href]="url" target="_blank" rel="noopener noreferrer">{{ m.nome }} ↗</a
-                      ><span class="chip">{{ m.tipo }}</span>
+                      ><span class="chip">{{ rotuloMaterial[m.tipo] }}</span>
                     } @else {
                       <span>{{ m.nome }} · indisponível</span>
                     }

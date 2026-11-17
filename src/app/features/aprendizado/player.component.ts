@@ -2,12 +2,16 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
-import { EMPTY, catchError, map, switchMap, tap } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { EMPTY, catchError, map, of, switchMap, tap } from 'rxjs';
 import { CursoDataService } from '../cursos/curso-data.service';
 import { Aula, CursoDetalhe } from '../cursos/curso.models';
+import { ROTULO_MATERIAL } from '../cursos/detalhe/curso-detalhe.component';
 import { AprendizadoService } from './aprendizado.service';
 import { ProgressoCurso } from './aprendizado.models';
 import { ProgressoComponent } from './progresso.component';
+
+class CursoIndisponivel extends Error {}
 
 /** Apenas provedores conhecidos são convertidos para iframe. */
 export function urlEmbed(valor: string | null): string | null {
@@ -87,6 +91,8 @@ export class PlayerComponent {
   });
   protected readonly video = computed(() => urlSegura(this.atual()?.videoUrl ?? null));
   protected readonly seguro = urlSegura;
+  protected readonly rotuloMaterial = ROTULO_MATERIAL;
+  private ultimaConclusao = false;
   protected readonly concluida = computed(
     () => this.progresso()?.aulasConcluidas.includes(this.atual()?.id ?? '') ?? false,
   );
@@ -103,11 +109,25 @@ export class PlayerComponent {
         switchMap((id) =>
           this.cursos.obter(id).pipe(
             switchMap((curso) => {
-              if (curso.status !== 'PUBLICADO') throw new Error('Curso indisponível');
-              return this.dados.progresso(curso).pipe(map((progresso) => ({ curso, progresso })));
+              if (curso.status !== 'PUBLICADO') throw new CursoIndisponivel();
+              // Quem chega pelo link direto ainda não está inscrito: inscreve antes de
+              // gravar progresso, para histórico e página do curso ficarem de acordo.
+              // Se a inscrição falhar (ex.: já inscrito), segue: o progresso diz se há acesso.
+              const inscricao$ = curso.iniciado
+                ? of(undefined)
+                : this.cursos.iniciar(curso.id).pipe(catchError(() => of(undefined)));
+              return inscricao$.pipe(
+                switchMap(() => this.dados.progresso(curso)),
+                map((progresso) => ({ curso: { ...curso, iniciado: true }, progresso })),
+              );
             }),
-            catchError(() => {
-              this.erro.set('Não foi possível carregar as aulas e o progresso.');
+            catchError((e: unknown) => {
+              this.erro.set(
+                e instanceof CursoIndisponivel ||
+                  (e instanceof HttpErrorResponse && e.status === 404)
+                  ? 'Este curso não existe ou não está disponível.'
+                  : 'Não foi possível carregar as aulas e o progresso.',
+              );
               this.carregando.set(false);
               return EMPTY;
             }),
@@ -137,10 +157,16 @@ export class PlayerComponent {
     const aula = this.curso()?.aulas[this.indice() + delta];
     if (aula) this.abrir(aula);
   }
+  /** "Tentar novamente" repete a última ação: registrar acesso ou concluir a aula. */
+  protected repetir(): void {
+    this.salvar(this.ultimaConclusao);
+  }
+
   protected salvar(concluir: boolean): void {
-    const curso = this.curso(),
-      aula = this.atual();
+    const curso = this.curso();
+    const aula = this.atual();
     if (!curso || !aula || this.salvando()) return;
+    this.ultimaConclusao = concluir;
     this.salvando.set(true);
     this.erro.set('');
     this.dados.registrar(curso, aula.id, concluir).subscribe({

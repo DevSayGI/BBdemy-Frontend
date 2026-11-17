@@ -2,7 +2,7 @@
 // FE-7 · Página de detalhes do curso (rota /aluno/cursos/:id)
 // =====================================================================
 // - Mostra as informações, as aulas e os materiais do curso.
-// - "Iniciar curso" inscreve o aluno e abre a primeira aula.
+// - "Iniciar curso" inscreve o aluno e leva para a sala de aula (FE-13).
 // - Só depois de iniciar o aluno consegue abrir as aulas.
 
 import { HttpErrorResponse } from '@angular/common/http';
@@ -10,7 +10,7 @@ import { Component, computed, effect, inject, input, signal, untracked } from '@
 import { Router, RouterLink } from '@angular/router';
 
 import { CursoDataService } from '../curso-data.service';
-import { Aula, CursoDetalhe, Material, TipoMaterial } from '../curso.models';
+import { Aula, CursoDetalhe, TipoMaterial } from '../curso.models';
 
 type Estado = 'carregando' | 'pronto' | 'nao-encontrado' | 'erro';
 
@@ -37,7 +37,6 @@ export class CursoDetalheComponent {
   protected readonly rotuloMaterial = ROTULO_MATERIAL;
   protected readonly estado = signal<Estado>('carregando');
   protected readonly curso = signal<CursoDetalhe | null>(null);
-  protected readonly aulaAberta = signal<Aula | null>(null);
   protected readonly iniciando = signal(false);
   protected readonly erroAoIniciar = signal(false);
 
@@ -47,10 +46,6 @@ export class CursoDetalheComponent {
   protected readonly materiaisGerais = computed(() =>
     (this.curso()?.materiais ?? []).filter((m) => m.aulaId === null),
   );
-  protected readonly materiaisDaAula = computed<Material[]>(() => {
-    const aula = this.aulaAberta();
-    return aula ? (this.curso()?.materiais ?? []).filter((m) => m.aulaId === aula.id) : [];
-  });
 
   constructor() {
     effect(() => {
@@ -61,7 +56,6 @@ export class CursoDetalheComponent {
 
   protected carregar(id: string = this.id()): void {
     this.estado.set('carregando');
-    this.aulaAberta.set(null);
     this.dados.obter(id).subscribe({
       next: (curso) => {
         this.curso.set(curso);
@@ -82,11 +76,7 @@ export class CursoDetalheComponent {
     this.iniciando.set(true);
     this.erroAoIniciar.set(false);
     this.dados.iniciar(curso.id).subscribe({
-      next: () => {
-        this.curso.set({ ...curso, iniciado: true });
-        void this.router.navigate(['/aluno/cursos', curso.id, 'aulas']);
-        this.iniciando.set(false);
-      },
+      next: () => void this.router.navigate(['/aluno/cursos', curso.id, 'aulas']),
       error: () => {
         this.erroAoIniciar.set(true);
         this.iniciando.set(false);

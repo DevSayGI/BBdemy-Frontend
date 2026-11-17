@@ -68,6 +68,6 @@ describe('Persistência e retomada em demonstração', () => {
     expect(historico.find((c) => c.id === curso.id)?.progresso.ultimaAulaId).toBe('a2');
     expect(localStorage.getItem('bbdemy.aprendizado.v1.teste-fe-13')).toContain('a2');
     usuarioId = 'outro-aluno';
-    expect((await firstValueFrom(dados.historico())).length).toBe(0);
+    expect((await firstValueFrom(dados.historico())).find((c) => c.id === curso.id)).toBeUndefined();
   });
 });
