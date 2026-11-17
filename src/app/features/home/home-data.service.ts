@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, defer, delay, of } from 'rxjs';
+import { Observable, defer, delay, map, of } from 'rxjs';
 
+import { AprendizadoService } from '../aprendizado/aprendizado.service';
 import { API_URL, USE_MOCK_API } from '../../core/api.config';
 import { AuthService } from '../../core/auth/auth.service';
 import { MockCursosStore } from '../cursos/curso.mock';
@@ -18,16 +19,26 @@ export class HomeDataService {
   private readonly auth = inject(AuthService);
   private readonly mockCursos = inject(MockCursosStore);
 
+  private readonly aprendizado = inject(AprendizadoService);
   cursosEmAndamento(): Observable<CursoEmAndamento[]> {
-    return USE_MOCK_API
-      ? simular(MOCK_EM_ANDAMENTO)
-      : this.http.get<CursoEmAndamento[]>(`${API_URL}/alunos/me/cursos?status=EM_ANDAMENTO`);
+    return this.aprendizado.historico().pipe(
+      map((cursos) =>
+        cursos
+          .filter((c) => c.progresso.percentual < 100)
+          .map((c) => ({
+            id: c.id,
+            titulo: c.titulo,
+            categoria: c.categoria,
+            progresso: c.progresso.percentual,
+          })),
+      ),
+    );
   }
 
   cursosDoProfessor(): Observable<CursoDoProfessor[]> {
     return USE_MOCK_API
       ? defer(() => simular(this.mockCursos.doInstrutor(this.auth.usuario()?.id ?? '')))
-      :this.http.get<CursoDoProfessor[]>(`${API_URL}/instrutores/me/cursos`);
+      : this.http.get<CursoDoProfessor[]>(`${API_URL}/instrutores/me/cursos`);
   }
 
   resumoAdmin(): Observable<ResumoAdmin> {
@@ -46,33 +57,6 @@ export class HomeDataService {
 function simular<T>(dados: T): Observable<T> {
   return of(dados).pipe(delay(300));
 }
-
-const MOCK_EM_ANDAMENTO: CursoEmAndamento[] = [
-  {
-    id: 'c1',
-    titulo: 'Python para Automação',
-    categoria: 'Tecnologia',
-    progresso: 60,
-    avaliacaoMedia: 4.5,
-    totalAvaliacoes: 128,
-  },
-  {
-    id: 'c2',
-    titulo: 'LGPD no Atendimento',
-    categoria: 'Compliance',
-    progresso: 35,
-    avaliacaoMedia: 4.7,
-    totalAvaliacoes: 96,
-  },
-  {
-    id: 'c3',
-    titulo: 'Gestão Ágil de Projetos',
-    categoria: 'Gestão',
-    progresso: 90,
-    avaliacaoMedia: 4.5,
-    totalAvaliacoes: 54,
-  },
-];
 
 const MOCK_PENDENTES: CursoPendente[] = [
   {

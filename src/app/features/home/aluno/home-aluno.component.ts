@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, map, of, startWith } from 'rxjs';
 
+import { RecomendacoesComponent } from '../../aprendizado/recomendacoes.component';
 import { AuthService } from '../../../core/auth/auth.service';
 import { HomeDataService } from '../home-data.service';
 import { CursoEmAndamento } from '../home.models';
@@ -11,7 +12,7 @@ type Estado = { carregando: true } | { carregando: false; cursos: CursoEmAndamen
 
 @Component({
   selector: 'app-home-aluno',
-  imports: [RouterLink],
+  imports: [RouterLink, RecomendacoesComponent],
   templateUrl: './home-aluno.component.html',
   styleUrl: './home-aluno.component.css',
 })

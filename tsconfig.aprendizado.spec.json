@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/features/aprendizado/*.spec.ts",
+    "src/app/features/cursos/curso-data.service.spec.ts"
+  ]
+}

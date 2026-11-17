@@ -43,6 +43,14 @@ function paraAula(aula: string | Partial<Aula>, idReserva: string): Aula {
     tipo: dados.tipo ?? (dados.videoUrl ? 'VIDEO' : 'TEXTO'),
     videoUrl: dados.videoUrl || null,
     duracaoMin: dados.duracaoMin ?? null,
+    modulo: dados.modulo?.trim() || 'Conteúdo do curso',
+    resumo:
+      dados.resumo ||
+      dados.conteudos
+        ?.map((c) => c.resumo)
+        .filter(Boolean)
+        .join('\n\n') ||
+      '',
   };
 }
 

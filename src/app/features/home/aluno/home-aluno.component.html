@@ -70,7 +70,7 @@
                 <span class="chip chip-neutro">★ {{ curso.avaliacaoMedia }}</span>
               }
             </div>
-            <a class="btn btn-primario btn-sm" [routerLink]="['/aluno/cursos', curso.id]"
+            <a class="btn btn-primario btn-sm" [routerLink]="['/aluno/cursos', curso.id, 'aulas']"
               >Continuar</a
             >
           </li>
@@ -78,4 +78,5 @@
       </ul>
     }
   </section>
+  <app-recomendacoes />
 </section>

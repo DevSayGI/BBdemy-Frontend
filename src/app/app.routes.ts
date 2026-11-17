@@ -9,32 +9,27 @@ const emConstrucao = () =>
 const cursoForm = () =>
   import('./features/cursos/form/curso-form.component').then((m) => m.CursoFormComponent);
 const edicaoCurso = () =>
-  import('./features/edicao-curso/edicao-curso.component')
-    .then((m) => m.EdicaoCursoComponent);
+  import('./features/edicao-curso/edicao-curso.component').then((m) => m.EdicaoCursoComponent);
 
 const filaCuradoria = () =>
-  import('./features/curadoria/fila-curadoria.component')
-    .then((m) => m.FilaCuradoriaComponent);
+  import('./features/curadoria/fila-curadoria.component').then((m) => m.FilaCuradoriaComponent);
 
 const revisaoCurso = () =>
-  import('./features/curadoria/revisao-curso.component')
-    .then((m) => m.RevisaoCursoComponent);
+  import('./features/curadoria/revisao-curso.component').then((m) => m.RevisaoCursoComponent);
 
 const statusCurso = () =>
-  import('./features/status-curso/status-curso.component')
-    .then((m) => m.StatusCursoComponent);
+  import('./features/status-curso/status-curso.component').then((m) => m.StatusCursoComponent);
 
 const meusCursosStatus = () =>
-  import('./features/status-curso/meus-cursos-status.component')
-    .then((m) => m.MeusCursosStatusComponent);
+  import('./features/status-curso/meus-cursos-status.component').then(
+    (m) => m.MeusCursosStatusComponent,
+  );
 
 const forumLista = () =>
-  import('./features/forum-curso/forum-lista.component')
-    .then((m) => m.ForumListaComponent);
+  import('./features/forum-curso/forum-lista.component').then((m) => m.ForumListaComponent);
 
 const forumTopico = () =>
-  import('./features/forum-curso/forum-topico.component')
-    .then((m) => m.ForumTopicoComponent);
+  import('./features/forum-curso/forum-topico.component').then((m) => m.ForumTopicoComponent);
 
 export const routes: Routes = [
   {
@@ -73,7 +68,16 @@ export const routes: Routes = [
             path: 'meus-cursos',
             title: 'Meus cursos | BBdemy',
             data: { titulo: 'Meus cursos' },
-            loadComponent: emConstrucao,
+            loadComponent: () =>
+              import('./features/aprendizado/acompanhamento.component').then(
+                (m) => m.AcompanhamentoComponent,
+              ),
+          },
+          {
+            path: 'cursos/:id/aulas',
+            title: 'Sala de aula | BBdemy',
+            loadComponent: () =>
+              import('./features/aprendizado/player.component').then((m) => m.PlayerComponent),
           },
           {
             path: 'cursos/:id/forum/:topicoId',
@@ -97,7 +101,10 @@ export const routes: Routes = [
             path: 'acompanhamento',
             title: 'Meu progresso | BBdemy',
             data: { titulo: 'Acompanhamento do aprendizado' },
-            loadComponent: emConstrucao,
+            loadComponent: () =>
+              import('./features/aprendizado/acompanhamento.component').then(
+                (m) => m.AcompanhamentoComponent,
+              ),
           },
           {
             path: 'perfil',

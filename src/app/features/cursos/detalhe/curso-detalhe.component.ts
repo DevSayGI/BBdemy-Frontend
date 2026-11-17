@@ -7,7 +7,7 @@
 
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { CursoDataService } from '../curso-data.service';
 import { Aula, CursoDetalhe, Material, TipoMaterial } from '../curso.models';
@@ -29,6 +29,7 @@ export const ROTULO_MATERIAL: Record<TipoMaterial, string> = {
 })
 export class CursoDetalheComponent {
   private readonly dados = inject(CursoDataService);
+  private readonly router = inject(Router);
 
   /** Parâmetro da rota (via withComponentInputBinding). */
   readonly id = input.required<string>();
@@ -83,7 +84,7 @@ export class CursoDetalheComponent {
     this.dados.iniciar(curso.id).subscribe({
       next: () => {
         this.curso.set({ ...curso, iniciado: true });
-        this.aulaAberta.set(curso.aulas[0] ?? null);
+        void this.router.navigate(['/aluno/cursos', curso.id, 'aulas']);
         this.iniciando.set(false);
       },
       error: () => {
@@ -94,10 +95,12 @@ export class CursoDetalheComponent {
   }
 
   protected continuar(): void {
-    this.aulaAberta.set(this.curso()?.aulas[0] ?? null);
+    void this.router.navigate(['/aluno/cursos', this.id(), 'aulas']);
   }
 
   protected abrirAula(aula: Aula): void {
-    this.aulaAberta.set(aula);
+    void this.router.navigate(['/aluno/cursos', this.id(), 'aulas'], {
+      queryParams: { aula: aula.id },
+    });
   }
 }
