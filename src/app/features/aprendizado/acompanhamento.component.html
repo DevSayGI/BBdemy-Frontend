@@ -1,0 +1,101 @@
+<section class="container pagina">
+  <header class="titulo">
+    <span class="eyebrow">MINHA JORNADA</span>
+    <h1>Meu aprendizado</h1>
+    <p>Cada aula é um passo à frente. Continue de onde parou.</p>
+  </header>
+  @if (dados.demonstracao) {
+    <p class="demo">Modo demonstração · progresso salvo neste navegador</p>
+  }
+  @if (carregando()) {
+    <p class="vazio" role="status">Carregando seu histórico…</p>
+  } @else if (erro()) {
+    <div class="alerta alerta-erro" role="alert">
+      Não foi possível carregar seu histórico.<button class="btn btn-contorno" (click)="carregar()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else {
+    <div class="estatisticas">
+      <div class="card">
+        <span class="chip">Em andamento</span><strong>{{ emAndamento().length }}</strong>
+        <p>Cursos para continuar</p>
+      </div>
+      <div class="card">
+        <span class="chip chip-sucesso">Concluídos</span><strong>{{ concluidos().length }}</strong>
+        <p>Conquistas na sua jornada</p>
+      </div>
+      <div class="card">
+        <span class="chip">Aulas concluídas</span><strong>{{ totalAulas() }}</strong>
+        <p>Novos conhecimentos adquiridos</p>
+      </div>
+    </div>
+    <section class="secao" aria-labelledby="titulo-cursos">
+      <div class="secao-cabecalho">
+        <h2 id="titulo-cursos">Seus cursos e histórico</h2>
+        <a class="btn btn-texto" routerLink="/aluno/catalogo">Encontrar cursos →</a>
+      </div>
+      <nav class="abas" aria-label="Filtrar cursos">
+        <button
+          class="btn"
+          [class.selecionado]="filtro() === 'todos'"
+          [attr.aria-pressed]="filtro() === 'todos'"
+          (click)="filtro.set('todos')"
+        >
+          Todos ({{ cursos().length }})</button
+        ><button
+          class="btn"
+          [class.selecionado]="filtro() === 'andamento'"
+          [attr.aria-pressed]="filtro() === 'andamento'"
+          (click)="filtro.set('andamento')"
+        >
+          Em andamento</button
+        ><button
+          class="btn"
+          [class.selecionado]="filtro() === 'concluidos'"
+          [attr.aria-pressed]="filtro() === 'concluidos'"
+          (click)="filtro.set('concluidos')"
+        >
+          Concluídos
+        </button>
+      </nav>
+      <div class="grade-cursos">
+        @for (c of filtrados(); track c.id; let i = $index) {
+          <article class="card curso-card">
+            <div class="capa capa-{{ (i % 3) + 1 }}">{{ c.titulo }}</div>
+            <span class="chip">{{ c.categoria }}</span>
+            <h3>{{ c.titulo }}</h3>
+            <app-progresso [progresso]="c.progresso" />
+            @if (c.progresso.atualizadoEm) {
+              <small
+                >Último acesso: {{ c.progresso.atualizadoEm | date: 'dd/MM/yyyy HH:mm' }}</small
+              >
+            }
+            <a
+              class="btn"
+              [class.btn-primario]="c.progresso.percentual < 100"
+              [class.btn-contorno]="c.progresso.percentual === 100"
+              [routerLink]="['/aluno/cursos', c.id, 'aulas']"
+              >{{
+                c.progresso.percentual === 100 ? 'Revisar curso' : 'Continuar de onde parei →'
+              }}</a
+            >
+          </article>
+        } @empty {
+          <div class="card vazio">
+            <h3>{{ cursos().length ? 'Nenhum curso neste filtro' : 'Sua jornada começa aqui' }}</h3>
+            <p>
+              {{
+                cursos().length
+                  ? 'Escolha outro filtro para ver seus cursos.'
+                  : 'Explore o catálogo e inicie uma aula. Seu histórico aparecerá aqui.'
+              }}
+            </p>
+            <a class="btn btn-primario" routerLink="/aluno/catalogo">Explorar catálogo</a>
+          </div>
+        }
+      </div>
+    </section>
+  }
+  <app-recomendacoes />
+</section>

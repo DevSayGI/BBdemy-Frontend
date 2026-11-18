@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 
 import { CursoDataService } from '../curso-data.service';
@@ -57,25 +57,26 @@ describe('CursoDetalheComponent (FE-7)', () => {
     expect(el.querySelector('button.aula')).toBeNull();
   });
 
-  it('iniciar o curso inscreve o aluno e abre a primeira aula', () => {
+  it('iniciar o curso inscreve o aluno e leva para a sala de aula', () => {
     const iniciar = vi.fn(() => of(undefined));
-    const { fixture, el } = montar(() => of(CURSO), iniciar);
+    const { el } = montar(() => of(CURSO), iniciar);
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     botaoCta(el)!.click();
-    fixture.detectChanges();
     expect(iniciar).toHaveBeenCalledWith('m1');
-    expect(el.querySelector('#titulo-aula')?.textContent).toContain('Boas-vindas');
-    expect(el.textContent).toContain('Em andamento');
-    expect(botaoCta(el)).toBeNull();
+    expect(navegar).toHaveBeenCalledWith(['/aluno/cursos', 'm1', 'aulas']);
   });
 
-  it('depois de iniciado, abre outra aula com vídeo e materiais dela', () => {
-    const { fixture, el } = montar(() => of({ ...CURSO, iniciado: true }));
+  it('depois de iniciado, continua ou abre uma aula escolhida na sala de aula', () => {
+    const { el } = montar(() => of({ ...CURSO, iniciado: true }));
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     expect(botaoCta(el)?.textContent).toContain('Continuar curso');
+    botaoCta(el)!.click();
+    expect(navegar).toHaveBeenLastCalledWith(['/aluno/cursos', 'm1', 'aulas']);
+
     el.querySelectorAll<HTMLButtonElement>('button.aula')[1].click();
-    fixture.detectChanges();
-    expect(el.querySelector('#titulo-aula')?.textContent).toContain('Primeiro script');
-    expect(el.querySelector('.aula-aberta a.btn')?.getAttribute('href')).toBe('https://example.com/v');
-    expect(el.querySelector('.aula-aberta')?.textContent).toContain('Exercícios');
+    expect(navegar).toHaveBeenLastCalledWith(['/aluno/cursos', 'm1', 'aulas'], {
+      queryParams: { aula: 'a2' },
+    });
   });
 
   it('falha ao iniciar mostra erro e mantém o botão', () => {

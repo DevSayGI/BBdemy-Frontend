@@ -1,0 +1,8 @@
+BBdemy — Guia de demonstração
+
+1. Selecione uma aula no conteúdo do curso.
+2. Assista ao vídeo ou leia o resumo.
+3. Marque a aula como concluída.
+4. Acompanhe seu progresso em Meu aprendizado.
+
+Este arquivo demonstra o acesso a materiais. O instrutor deve fornecer os materiais definitivos.

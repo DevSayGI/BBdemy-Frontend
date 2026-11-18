@@ -49,13 +49,6 @@ h3 {
 .cta {
   margin-top: 4px;
 }
-.aula-aberta {
-  display: grid;
-  gap: 12px;
-  justify-items: start;
-  margin-top: 24px;
-  border-left: 4px solid var(--cor-ciano);
-}
 .colunas {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -88,8 +81,7 @@ h3 {
 button.aula {
   cursor: pointer;
 }
-button.aula:hover,
-.aula.atual {
+button.aula:hover {
   border-color: var(--cor-azul);
   background: var(--sup-info);
 }

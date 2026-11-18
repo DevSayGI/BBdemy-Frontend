@@ -1,0 +1,261 @@
+:host {
+  display: block;
+}
+.titulo {
+  margin: 24px 0 32px;
+}
+.titulo h1 {
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  color: var(--cor-azul);
+  margin: 12px 0;
+}
+.titulo p {
+  color: var(--cor-texto-2);
+}
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--cor-azul);
+}
+.demo {
+  font-size: 0.8rem;
+  color: var(--cor-texto-2);
+  margin: 12px 0;
+}
+.player-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+}
+.principal,
+.lateral {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.player-card {
+  padding: 0;
+  overflow: hidden;
+}
+.video {
+  background: var(--cor-azul-profundo);
+  color: white;
+  aspect-ratio: 16/9;
+  display: grid;
+  place-items: center;
+}
+.video video,
+.video iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  aspect-ratio: 16/9;
+}
+.video-vazio {
+  text-align: center;
+  padding: 24px;
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+}
+.video-vazio > span {
+  font-size: 3rem;
+  color: var(--cor-amarelo);
+}
+.video-vazio h2 {
+  font-size: 1.3rem;
+}
+.video-vazio p {
+  font-size: 0.9rem;
+}
+.player-info {
+  padding: 24px;
+}
+.player-info h2 {
+  margin: 12px 0 24px;
+}
+.acoes {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.acoes .btn {
+  font-size: 0.8rem;
+  padding-inline: 14px;
+}
+.apoio h2,
+.conteudo h2 {
+  font-size: 1.15rem;
+  color: var(--cor-azul);
+  margin-bottom: 20px;
+}
+.abas {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--cor-borda);
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.abas .btn {
+  background: transparent;
+  color: var(--cor-texto-2);
+}
+.abas .selecionado {
+  background: var(--sup-info);
+  color: var(--cor-azul);
+}
+.texto {
+  white-space: pre-line;
+  line-height: 1.8;
+  color: var(--cor-texto-2);
+}
+details {
+  border-top: 1px solid var(--cor-borda);
+}
+summary {
+  padding: 16px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+summary small {
+  display: block;
+  margin-left: 16px;
+  font-weight: 400;
+  color: var(--cor-texto-2);
+}
+ol,
+.lista-materiais {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.conteudo button {
+  border: 0;
+  background: transparent;
+  display: flex;
+  gap: 12px;
+  text-align: left;
+  width: 100%;
+  padding: 14px 12px;
+  border-radius: 12px;
+  color: var(--cor-texto);
+  font: inherit;
+  cursor: pointer;
+}
+.conteudo button small {
+  display: block;
+  color: var(--cor-texto-2);
+  font-size: 0.75rem;
+  margin-top: 5px;
+}
+.conteudo button.atual {
+  background: var(--sup-info);
+  color: var(--cor-azul);
+  font-weight: 700;
+  box-shadow: inset 3px 0 var(--cor-azul);
+}
+.conteudo button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.lista-materiais li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+.estatisticas,
+.grade-cursos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.estatisticas strong {
+  display: block;
+  font-size: 2.5rem;
+  color: var(--cor-azul);
+  margin: 16px 0 4px;
+}
+.estatisticas p,
+.curso-card small {
+  color: var(--cor-texto-2);
+  font-size: 0.875rem;
+}
+.curso-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.curso-card .capa {
+  margin: -8px -8px 4px;
+}
+.curso-card > .chip {
+  align-self: flex-start;
+}
+.curso-card h3 {
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+.curso-card > .btn {
+  margin-top: auto;
+  white-space: normal;
+}
+.motivo {
+  background: var(--sup-destaque);
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 0.875rem;
+  color: var(--cor-azul-profundo);
+}
+.grade-cursos > .vazio {
+  grid-column: 1/-1;
+}
+.vazio p {
+  margin: 16px 0;
+}
+.alerta {
+  flex-wrap: wrap;
+  margin-block: 12px;
+}
+@media (max-width: 1000px) {
+  .player-grid {
+    grid-template-columns: minmax(0, 1fr) 290px;
+  }
+  .grade-cursos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .player-grid,
+  .estatisticas,
+  .grade-cursos {
+    grid-template-columns: 1fr;
+  }
+  .player-info,
+  .apoio {
+    padding: 18px;
+  }
+  .acoes .btn {
+    flex: 1;
+    white-space: normal;
+  }
+  .video-vazio {
+    gap: 8px;
+    padding: 16px;
+  }
+  .video-vazio > span {
+    font-size: 2rem;
+  }
+  .titulo {
+    margin-top: 16px;
+  }
+  .lista-materiais li {
+    flex-wrap: wrap;
+  }
+}

@@ -21,15 +21,17 @@ function detalhar(curso: CursoApi, id: string, status: StatusCurso): CursoDetalh
     titulo,
     // A primeira aula é a apresentação em texto; as demais são vídeos.
     tipo: i === 0 ? 'TEXTO' : 'VIDEO',
-    videoUrl: i === 0 ? null : `https://example.com/videos/${id}-${i + 1}`,
+    videoUrl: i === 0 ? null : '/videos/aula-demo.webm',
     duracaoMin: 10 + i * 5,
+    modulo: i < 2 ? '01 · Introdução' : '02 · Na prática',
+    resumo: `Nesta aula: ${titulo}. Acompanhe o conteúdo e consulte os materiais de apoio. Este é um conteúdo de demonstração; os vídeos reais serão fornecidos pelo instrutor.`,
   }));
   const materiais: Material[] = [
     {
       id: `${id}-m1`,
       nome: 'Guia do curso',
-      tipo: 'PDF',
-      url: `https://example.com/materiais/${id}-guia.pdf`,
+      tipo: 'LINK',
+      url: '/materiais/guia-demo.txt',
       aulaId: null,
     },
   ];
@@ -37,8 +39,8 @@ function detalhar(curso: CursoApi, id: string, status: StatusCurso): CursoDetalh
     materiais.push({
       id: `${id}-m2`,
       nome: `Exercícios — ${aulas[1].titulo}`,
-      tipo: 'PLANILHA',
-      url: `https://example.com/materiais/${id}-exercicios.xlsx`,
+      tipo: 'LINK',
+      url: '/materiais/exercicios-demo.txt',
       aulaId: aulas[1].id,
     });
   }
@@ -86,12 +88,20 @@ export class MockCursosStore {
   private readonly noNavegador = isPlatformBrowser(inject(PLATFORM_ID));
 
   private salvos = this.ler<CursoDetalheApi[]>(this.chaveSalvos) ?? [];
-  private readonly iniciados = new Set(this.ler<string[]>(this.chaveIniciados) ?? INICIADOS_INICIAIS);
+  private readonly iniciados = new Set(
+    this.ler<string[]>(this.chaveIniciados) ?? INICIADOS_INICIAIS,
+  );
 
   /** Os cursos salvos pelo instrutor substituem os iniciais de mesmo id. */
   private get cursos(): CursoDetalheApi[] {
     const idsSalvos = new Set(this.salvos.map((c) => c.id));
     return [...CURSOS_INICIAIS.filter((c) => !idsSalvos.has(c.id)), ...this.salvos];
+  }
+
+  listar(): CursoDetalheApi[] {
+    return this.cursos
+      .filter((c) => c.status === 'PUBLICADO')
+      .map((c) => ({ ...c, iniciado: this.iniciados.has(c.id as string) }));
   }
 
   buscar(id: string): CursoDetalheApi | null {

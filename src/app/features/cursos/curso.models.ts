@@ -15,6 +15,9 @@ export interface Aula {
   /** Link do vídeo; só faz sentido quando tipo = 'VIDEO'. */
   videoUrl: string | null;
   duracaoMin: number | null;
+  modulo?: string;
+  resumo?: string;
+  conteudos?: { resumo?: string; titulo?: string }[];
 }
 
 export interface Material {

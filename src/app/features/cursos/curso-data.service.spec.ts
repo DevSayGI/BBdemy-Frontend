@@ -4,7 +4,15 @@ describe('paraCursoDetalhe (FE-7)', () => {
   it('aceita o formato atual do back-end, com aulas só como texto', () => {
     const curso = paraCursoDetalhe({ id: '1', titulo: 'Curso', aulas: ['Introdução'] });
     expect(curso.aulas).toEqual([
-      { id: '1-a1', titulo: 'Introdução', tipo: 'TEXTO', videoUrl: null, duracaoMin: null },
+      {
+        id: '1-a1',
+        titulo: 'Introdução',
+        tipo: 'TEXTO',
+        videoUrl: null,
+        duracaoMin: null,
+        modulo: 'Conteúdo do curso',
+        resumo: '',
+      },
     ]);
     expect(curso.materiais).toEqual([]);
     expect(curso.status).toBe('PUBLICADO');
