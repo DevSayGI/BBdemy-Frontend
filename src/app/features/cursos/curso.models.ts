@@ -4,6 +4,7 @@
 
 import { CursoApi } from '../catalogo/catalogo.models';
 import { StatusCurso } from '../home/home.models';
+import type { EventoHistorico } from '../gestao-cursos/gestao.models';
 
 export type TipoAula = 'VIDEO' | 'TEXTO';
 export type TipoMaterial = 'PDF' | 'PLANILHA' | 'APRESENTACAO' | 'LINK';
@@ -29,18 +30,15 @@ export interface Material {
   aulaId: string | null;
 }
 
-/**
- * Curso como esperamos receber em GET /cursos/:id.
- * TODO(BACK): hoje o Curso.java só tem `aulas` como lista de textos e não tem
- * `materiais`, `status` nem `iniciado`. O service aceita os dois formatos para
- * a tela já funcionar com o que existe.
- */
+/** Curso como recebemos em GET /cursos/:id. */
 export interface CursoDetalheApi extends Omit<CursoApi, 'aulas'> {
   aulas?: (string | Partial<Aula>)[] | null;
   materiais?: Partial<Material>[] | null;
   status?: StatusCurso | null;
   instrutor?: string | null;
   iniciado?: boolean | null;
+  enviadoEm?: string | null;
+  historico?: EventoHistorico[] | null;
 }
 
 /** Curso já "limpo", pronto para a tela usar sem ficar checando null. */

@@ -13,6 +13,7 @@ import { RouterLink } from '@angular/router';
 
 import { StatusCurso } from '../../home/home.models';
 import { STATUS_CURSO } from '../../home/professor/home-professor.component';
+import { GestaoCursosService } from '../../gestao-cursos/gestao-cursos.service';
 import { CursoDataService } from '../curso-data.service';
 import { Aula, CursoDetalhe, CursoEdicao, Material } from '../curso.models';
 import { CATEGORIAS, podeEditar, problemasDeEnvio } from './curso-form.regras';
@@ -29,6 +30,7 @@ type Acao = 'ocioso' | 'salvando' | 'enviando';
 })
 export class CursoFormComponent {
   private readonly dados = inject(CursoDataService);
+  private readonly gestaoCursos = inject(GestaoCursosService);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly location = inject(Location);
 
@@ -122,6 +124,7 @@ export class CursoFormComponent {
     this.dados.salvar(this.lerCurso(), status, this.cursoId()).subscribe({
       next: (curso) => {
         this.aplicar(curso);
+        if (status === 'EM_REVISAO') this.gestaoCursos.registrarEnvio(curso);
         this.acao.set('ocioso');
         this.mensagem.set(
           status === 'RASCUNHO'

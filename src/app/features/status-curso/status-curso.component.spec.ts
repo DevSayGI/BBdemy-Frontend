@@ -49,6 +49,26 @@ describe('StatusCursoComponent (FE-12)', () => {
     expect(eventos).toEqual(['Enviado para a curadoria', 'Curso criado']);
   });
 
+  it('mostra todas as versões enviadas e decisões na linha do tempo', () => {
+    const curso: CursoGestao = {
+      ...CURSO,
+      historico: [
+        { tipo: 'CRIADO', em: '2026-09-28T15:00:00.000Z', por: 'Carla' },
+        { tipo: 'ENVIADO', em: '2026-10-02T12:00:00.000Z', por: 'Carla' },
+        { tipo: 'REJEITADO', em: '2026-10-05T09:00:00.000Z', por: 'Rafael', motivo: 'Ajustar conteúdo.' },
+        { tipo: 'ENVIADO', em: '2026-10-07T12:00:00.000Z', por: 'Carla' },
+      ],
+    };
+    const { el } = montarStatus(() => of(curso));
+    const eventos = Array.from(el.querySelectorAll('.evento strong')).map((e) => e.textContent);
+    expect(eventos).toEqual([
+      'Enviado para a curadoria',
+      'Rejeitado pela curadoria',
+      'Enviado para a curadoria',
+      'Curso criado',
+    ]);
+  });
+
   it('rejeitado: mostra o motivo da curadoria e o botão para editar e reenviar', () => {
     const rejeitado: CursoGestao = {
       ...CURSO, status: 'REJEITADO',

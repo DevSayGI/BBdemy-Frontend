@@ -79,7 +79,7 @@
         <h2 id="t-historico">Linha do tempo</h2>
         @if (linhaDoTempo().length) {
           <ol class="tempo">
-            @for (evento of linhaDoTempo(); track evento.em + evento.tipo) {
+            @for (evento of linhaDoTempo(); track $index) {
               <li class="evento {{ evento.tipo }}">
                 <strong>{{ rotuloEvento[evento.tipo] }}</strong>
                 <span class="suave">{{ evento.por }} · {{ evento.em | date: 'dd/MM/yyyy HH:mm' }}</span>
@@ -90,7 +90,6 @@
             }
           </ol>
         } @else {
-          <!-- TODO(BE): falta o back-end: histórico do curso (quem enviou, aprovou ou rejeitou e quando). -->
           <p class="suave">Ainda não há eventos registrados para este curso.</p>
         }
       </section>

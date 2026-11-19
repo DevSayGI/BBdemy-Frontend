@@ -9,10 +9,7 @@ import { USE_MOCK_API } from '../../core/api.config';
 export interface SimulacaoGestao {
   /** Cursos publicados (GET /cursos). O back já tem. Segue a chave geral USE_MOCK_API. */
   cursos: boolean;
-  /**
-   * Edição, envio para revisão, aprovação e rejeição de cursos.
-   * TODO(BE): falta o back-end: não existe rota de edição, de revisão nem de mudança de status.
-   */
+  /** Edição, envio para revisão, fila e decisões da curadoria. */
   revisao: boolean;
   /** Fórum do curso. TODO(BE): falta o back-end: não existe nada de fórum. */
   forum: boolean;
@@ -20,6 +17,6 @@ export interface SimulacaoGestao {
 
 export const SIMULACAO_GESTAO: SimulacaoGestao = {
   cursos: USE_MOCK_API,
-  revisao: true,
+  revisao: USE_MOCK_API,
   forum: true,
 };

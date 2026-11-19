@@ -6,6 +6,7 @@ import { CursoDataService } from '../curso-data.service';
 import { CursoDetalhe, CursoEdicao } from '../curso.models';
 import { CursoFormComponent } from './curso-form.component';
 import { StatusCurso } from '../../home/home.models';
+import { GestaoCursosService } from '../../gestao-cursos/gestao-cursos.service';
 import { problemasDeEnvio } from './curso-form.regras';
 
 const RASCUNHO: CursoDetalhe = {
@@ -28,6 +29,7 @@ function montar(opcoes: { id?: string; obter?: () => Observable<CursoDetalhe>; s
   const salvar = vi.fn<Salvar>(
     opcoes.salvar ?? ((d, status, id) => of({ ...RASCUNHO, ...d, status, id: id ?? 'novo' })),
   );
+  const registrarEnvio = vi.fn();
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
@@ -35,6 +37,7 @@ function montar(opcoes: { id?: string; obter?: () => Observable<CursoDetalhe>; s
         provide: CursoDataService,
         useValue: { obter: opcoes.obter ?? (() => of(RASCUNHO)), salvar },
       },
+      { provide: GestaoCursosService, useValue: { registrarEnvio } },
     ],
   });
   const fixture = TestBed.createComponent(CursoFormComponent);
@@ -53,7 +56,7 @@ function montar(opcoes: { id?: string; obter?: () => Observable<CursoDetalhe>; s
     botao!.click();
     fixture.detectChanges();
   };
-  return { fixture, el, salvar, preencher, clicar };
+  return { fixture, el, salvar, registrarEnvio, preencher, clicar };
 }
 
 describe('CursoFormComponent (FE-8)', () => {
@@ -122,10 +125,11 @@ describe('CursoFormComponent (FE-8)', () => {
   });
 
   it('curso completo vai para revisão e deixa de ser editável', () => {
-    const { el, salvar, clicar } = montar({ id: 'p3' });
+    const { el, salvar, registrarEnvio, clicar } = montar({ id: 'p3' });
     clicar('Enviar para aprovação');
     expect(salvar.mock.calls[0][1]).toBe('EM_REVISAO');
     expect(salvar.mock.calls[0][2]).toBe('p3');
+    expect(registrarEnvio).toHaveBeenCalledWith(expect.objectContaining({ id: 'p3', status: 'EM_REVISAO' }));
     expect(el.textContent).toContain('enviado para aprovação');
     expect(el.textContent).not.toContain('Salvar rascunho');
     expect(el.querySelector<HTMLInputElement>('#titulo')?.disabled).toBe(true);
