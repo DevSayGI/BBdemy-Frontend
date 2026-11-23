@@ -3,6 +3,7 @@
 // =====================================================================
 
 import { Aula, Material } from '../../curso.models';
+import { aulaPossuiVideo } from '../curso-form.regras';
 
 /** Devolve uma nova lista com o item movido; fora dos limites, nada muda. */
 export function moverItem<T>(lista: T[], indice: number, delta: number): T[] {
@@ -28,7 +29,7 @@ export function removerAulaDaEstrutura(
 export function resumirEstrutura(aulas: Aula[], materiais: Material[]) {
   return {
     aulas: aulas.length,
-    videos: aulas.filter((a) => a.tipo === 'VIDEO').length,
+    videos: aulas.filter((aula) => aulaPossuiVideo(aula, materiais)).length,
     minutos: aulas.reduce((total, a) => total + (a.duracaoMin ?? 0), 0),
     materiais: materiais.length,
   };

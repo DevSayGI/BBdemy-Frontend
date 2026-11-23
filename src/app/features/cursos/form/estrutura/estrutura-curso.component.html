@@ -181,8 +181,8 @@
             · {{ aula.duracaoMin }} min
           }
         </small>
-        @if (aula.tipo === 'VIDEO' && !linkValido(aula.videoUrl)) {
-          <span class="chip chip-aviso">Falta o link do vídeo</span>
+        @if (!aulaTemVideo(aula)) {
+          <span class="chip chip-aviso">Vincule um vídeo válido a esta aula</span>
         }
         @if (materiaisDaAula(aula.id).length > 0) {
           <ul>

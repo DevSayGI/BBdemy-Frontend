@@ -26,7 +26,6 @@ export function paraCursoDetalhe(curso: CursoDetalheApi): CursoDetalhe {
     autorId: curso.autorId ?? '',
     instrutor: curso.instrutor?.trim() || null,
     avaliacaoMedia: typeof curso.avaliacaoMedia === 'number' ? curso.avaliacaoMedia : null,
-    // TODO(BACK): o Curso.java ainda não tem status; o que o GET devolve hoje está publicado.
     status: curso.status ?? 'PUBLICADO',
     aulas: (curso.aulas ?? []).map((aula, i) => paraAula(aula, `${id}-a${i + 1}`)),
     materiais: (curso.materiais ?? []).map((m, i) => paraMaterial(m, `${id}-m${i + 1}`)),
@@ -35,7 +34,7 @@ export function paraCursoDetalhe(curso: CursoDetalheApi): CursoDetalhe {
 }
 
 function paraAula(aula: string | Partial<Aula>, idReserva: string): Aula {
-  // O back-end atual manda só o título da aula, como texto.
+  // Compatibilidade com cursos legados que ainda expõem somente o título da aula.
   const dados = typeof aula === 'string' ? { titulo: aula } : aula;
   return {
     id: dados.id || idReserva,
@@ -51,6 +50,7 @@ function paraAula(aula: string | Partial<Aula>, idReserva: string): Aula {
         .filter(Boolean)
         .join('\n\n') ||
       '',
+    ...(dados.conteudos ? { conteudos: dados.conteudos.map((conteudo) => ({ ...conteudo })) } : {}),
   };
 }
 
@@ -92,14 +92,27 @@ export class CursoDataService {
       : this.http.post<void>(`${API_URL}/cursos/${encodeURIComponent(id)}/inscricoes`, null);
   }
 
-  /**
-   * FE-8: cria (sem id) ou atualiza (com id) o curso. O `status` diz se é um
-   * rascunho ou um envio para aprovação (EM_REVISAO).
-   * TODO(BACK): o POST /cursos existe, mas o Curso.java ainda espera `aulas` só
-   * como textos e não tem `materiais` nem `status`. O PUT também precisa ser confirmado.
-   */
+  /** Cria ou atualiza o curso; EM_REVISAO valida as aulas no backend antes de salvar. */
   salvar(dados: CursoEdicao, status: StatusCurso, id: string | null): Observable<CursoDetalhe> {
-    const corpo: CursoDetalheApi = { ...dados, status, autorId: this.auth.usuario()?.id ?? null };
+    const corpo: CursoDetalheApi = {
+      ...dados,
+      aulas: dados.aulas.map(({ id: aulaId, titulo, tipo, videoUrl, duracaoMin }) => ({
+        id: aulaId,
+        titulo,
+        tipo,
+        videoUrl,
+        duracaoMin,
+      })),
+      materiais: dados.materiais.map(({ id: materialId, nome, tipo, url, aulaId }) => ({
+        id: materialId,
+        nome,
+        tipo,
+        url,
+        aulaId,
+      })),
+      status,
+      autorId: this.auth.usuario()?.id ?? null,
+    };
 
     const origem$: Observable<CursoDetalheApi> = USE_MOCK_API
       ? defer(() => of(this.mock.salvar({ ...corpo, id }))).pipe(delay(300))

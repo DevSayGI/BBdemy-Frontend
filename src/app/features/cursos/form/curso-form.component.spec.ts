@@ -20,7 +20,9 @@ const RASCUNHO: CursoDetalhe = {
   status: 'RASCUNHO',
   iniciado: false,
   aulas: [{ id: 'a1', titulo: 'Tabelas', tipo: 'TEXTO', videoUrl: null, duracaoMin: null }],
-  materiais: [],
+  materiais: [
+    { id: 'm1', nome: 'Vídeo da aula', tipo: 'VIDEO', url: 'https://example.com/video.mp4', aulaId: 'a1' },
+  ],
 };
 
 type Salvar = (d: CursoEdicao, s: StatusCurso, id: string | null) => Observable<CursoDetalhe>;
@@ -167,13 +169,46 @@ describe('CursoFormComponent (FE-8)', () => {
 });
 
 describe('problemasDeEnvio (FE-8)', () => {
-  it('curso completo não tem problemas', () => {
+  it('aceita aula de texto com material VIDEO vinculado', () => {
     expect(
       problemasDeEnvio({
         titulo: 'T',
         descricao: 'D',
         categoria: 'Dados',
         aulas: RASCUNHO.aulas,
+        materiais: RASCUNHO.materiais,
+      }),
+    ).toEqual([]);
+  });
+
+  it('não conta material VIDEO geral como vídeo da aula', () => {
+    const problemas = problemasDeEnvio({
+      titulo: 'T',
+      descricao: 'D',
+      categoria: 'Dados',
+      aulas: RASCUNHO.aulas,
+      materiais: [{ ...RASCUNHO.materiais[0], aulaId: null }],
+    });
+
+    expect(problemas).toContain(
+      'A aula 1 precisa ter um vídeo válido na aula, no conteúdo ou em um material vinculado.',
+    );
+  });
+
+  it('aceita vídeo em conteúdo quando a URL do conteúdo é exposta como videoUrl da aula', () => {
+    expect(
+      problemasDeEnvio({
+        titulo: 'T',
+        descricao: 'D',
+        categoria: 'Dados',
+        aulas: [{
+          id: 'a1',
+          titulo: 'Texto com vídeo',
+          tipo: 'TEXTO',
+          videoUrl: 'https://example.com/video.mp4',
+          duracaoMin: null,
+          conteudos: [{ tipo: 'VIDEO' }],
+        }],
         materiais: [],
       }),
     ).toEqual([]);

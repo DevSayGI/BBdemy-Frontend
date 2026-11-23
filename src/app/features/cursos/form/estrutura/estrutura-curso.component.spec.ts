@@ -45,14 +45,14 @@ describe('EstruturaCursoComponent (FE-9)', () => {
     preencher('#nova-aula', 'Aula nova');
     clicar('Adicionar aula');
     expect(previa()).toEqual(['Aula nova']);
-    expect(el.querySelector('.previa')?.textContent).toContain('Falta o link do vídeo');
+    expect(el.querySelector('.previa')?.textContent).toContain('Vincule um vídeo válido');
 
     const id = componente.aulas()[0].id;
     preencher(`[id="video-${id}"]`, 'https://example.com/novo');
     preencher(`[id="duracao-${id}"]`, '20');
     expect(componente.aulas()[0].videoUrl).toBe('https://example.com/novo');
     expect(componente.aulas()[0].duracaoMin).toBe(20);
-    expect(el.querySelector('.previa')?.textContent).not.toContain('Falta o link do vídeo');
+    expect(el.querySelector('.previa')?.textContent).not.toContain('Vincule um vídeo válido');
     expect(el.querySelector('.resumo')?.textContent).toContain('20 min');
   });
 
@@ -70,7 +70,26 @@ describe('EstruturaCursoComponent (FE-9)', () => {
     expect(el.querySelector('[id="video-a2"]')).toBeNull();
   });
 
-  it('adiciona material e vincula a uma aula', () => {
+  it('adiciona um material de vídeo e vincula à aula de texto', () => {
+    const aulaTexto = AULAS[0];
+    const { el, componente, clicar, preencher } = montar([aulaTexto], []);
+    expect(el.querySelector('.previa')?.textContent).toContain('Vincule um vídeo válido');
+
+    preencher('[aria-label="Nome do material"]', 'Vídeo complementar');
+    preencher('[aria-label="Link do material"]', 'https://example.com/video.mp4');
+    clicar('Adicionar material');
+
+    const material = componente.materiais()[0];
+    preencher(`[id="tipo-${material.id}"]`, 'VIDEO');
+    preencher(`[id="aula-${material.id}"]`, aulaTexto.id);
+
+    expect(componente.materiais()[0]).toMatchObject({ tipo: 'VIDEO', aulaId: aulaTexto.id });
+    expect(el.querySelector('.resumo')?.textContent).toContain('1 vídeo');
+    expect(el.querySelector('.previa')?.textContent).not.toContain('Vincule um vídeo válido');
+    expect(el.querySelector(`[id="tipo-${material.id}"]`)?.textContent).toContain('Vídeo');
+  });
+
+  it('adiciona material comum e vincula a uma aula', () => {
     const { el, componente, clicar, preencher } = montar();
     preencher('[aria-label="Nome do material"]', 'Slides');
     preencher('[aria-label="Link do material"]', 'https://example.com/s.pptx');
@@ -120,7 +139,24 @@ describe('regras da estrutura (FE-9)', () => {
     expect(resumirEstrutura(AULAS, MATERIAIS)).toEqual({ aulas: 2, videos: 1, minutos: 25, materiais: 2 });
   });
 
-  it('envio barra aula sem título, vídeo sem link e material com link inválido', () => {
+  it('conta material VIDEO vinculado como vídeo da aula', () => {
+    const materialVideo: Material = {
+      id: 'm3',
+      nome: 'Vídeo',
+      tipo: 'VIDEO',
+      url: 'https://example.com/video.mp4',
+      aulaId: 'a1',
+    };
+
+    expect(resumirEstrutura(AULAS, [...MATERIAIS, materialVideo])).toEqual({
+      aulas: 2,
+      videos: 2,
+      minutos: 25,
+      materiais: 3,
+    });
+  });
+
+  it('envio barra aula sem título ou vídeo válido e material com link inválido', () => {
     const problemas = problemasDeEnvio({
       titulo: 'T',
       descricao: 'D',
@@ -133,7 +169,8 @@ describe('regras da estrutura (FE-9)', () => {
     });
     expect(problemas).toEqual([
       'A aula 1 está sem título.',
-      'A aula 2 precisa de um link de vídeo válido.',
+      'A aula 1 precisa ter um vídeo válido na aula, no conteúdo ou em um material vinculado.',
+      'A aula 2 precisa ter um vídeo válido na aula, no conteúdo ou em um material vinculado.',
       'O material "Guia" precisa de um link válido.',
     ]);
   });
