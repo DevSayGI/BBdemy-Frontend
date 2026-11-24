@@ -7,7 +7,18 @@ import { StatusCurso } from '../home/home.models';
 import type { EventoHistorico } from '../gestao-cursos/gestao.models';
 
 export type TipoAula = 'VIDEO' | 'TEXTO';
-export type TipoMaterial = 'PDF' | 'PLANILHA' | 'APRESENTACAO' | 'LINK';
+export type TipoMaterial = 'PDF' | 'PLANILHA' | 'APRESENTACAO' | 'LINK' | 'VIDEO';
+export type TipoConteudo = 'VIDEO' | 'TEXTO' | 'QUIZ' | 'EXERCICIO';
+
+export interface ConteudoAula {
+  id?: string;
+  titulo?: string;
+  tipo?: TipoConteudo | null;
+  ordem?: number;
+  urlMaterial?: string | null;
+  duracaoSegundos?: number;
+  resumo?: string;
+}
 
 export interface Aula {
   id: string;
@@ -18,7 +29,7 @@ export interface Aula {
   duracaoMin: number | null;
   modulo?: string;
   resumo?: string;
-  conteudos?: { resumo?: string; titulo?: string }[];
+  conteudos?: ConteudoAula[];
 }
 
 export interface Material {

@@ -9,7 +9,7 @@ import { Component, computed, input, model, signal } from '@angular/core';
 
 import { ROTULO_MATERIAL } from '../../detalhe/curso-detalhe.component';
 import { Aula, Material, TipoAula, TipoMaterial } from '../../curso.models';
-import { urlValida } from '../curso-form.regras';
+import { aulaPossuiVideo, urlValida } from '../curso-form.regras';
 import { moverItem, removerAulaDaEstrutura, resumirEstrutura } from './estrutura-curso.regras';
 
 @Component({
@@ -40,6 +40,10 @@ export class EstruturaCursoComponent {
     return this.materiais().filter((m) => m.aulaId === aulaId);
   }
 
+  protected aulaTemVideo(aula: Aula): boolean {
+    return aulaPossuiVideo(aula, this.materiais());
+  }
+
   // ---------- Aulas ----------
 
   protected adicionarAula(campo: HTMLInputElement): void {
@@ -59,8 +63,14 @@ export class EstruturaCursoComponent {
 
   protected alterarTipo(id: string, tipo: string): void {
     const tipoAula = tipo as TipoAula;
-    // Aula de texto não tem vídeo: limpa o link para não ficar um valor escondido.
-    this.alterarAula(id, tipoAula === 'TEXTO' ? { tipo: tipoAula, videoUrl: null } : { tipo: tipoAula });
+    const aula = this.aulas().find((item) => item.id === id);
+    const possuiVideoNoConteudo = aula?.conteudos?.some((conteudo) => conteudo.tipo === 'VIDEO') ?? false;
+    this.alterarAula(
+      id,
+      tipoAula === 'TEXTO' && !possuiVideoNoConteudo
+        ? { tipo: tipoAula, videoUrl: null }
+        : { tipo: tipoAula },
+    );
   }
 
   protected alterarDuracao(id: string, valor: string): void {

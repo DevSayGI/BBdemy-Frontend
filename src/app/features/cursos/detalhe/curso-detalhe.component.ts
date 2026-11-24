@@ -19,6 +19,7 @@ export const ROTULO_MATERIAL: Record<TipoMaterial, string> = {
   PLANILHA: 'Planilha',
   APRESENTACAO: 'Apresentação',
   LINK: 'Link',
+  VIDEO: 'Vídeo',
 };
 
 @Component({
