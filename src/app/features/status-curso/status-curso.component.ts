@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
+import { CursosSemelhantesComponent } from '../cursos/semelhantes/cursos-semelhantes.component';
 import { CLASSE_STATUS, CursoGestao, ROTULO_STATUS, ultimaDecisao } from '../gestao-cursos/gestao.models';
 import { GestaoCursosService, ehNaoEncontrado } from '../gestao-cursos/gestao-cursos.service';
 import { ROTULO_EVENTO, montarEtapas } from './etapas';
@@ -17,7 +18,7 @@ type Estado = 'carregando' | 'pronto' | 'nao-encontrado' | 'sem-permissao' | 'er
  */
 @Component({
   selector: 'app-status-curso',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, CursosSemelhantesComponent],
   templateUrl: './status-curso.component.html',
   styleUrl: './status-curso.component.css',
 })

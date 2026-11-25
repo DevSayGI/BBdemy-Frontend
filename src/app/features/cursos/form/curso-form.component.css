@@ -41,3 +41,7 @@ textarea.input {
   gap: 12px;
   flex-wrap: wrap;
 }
+
+.semelhantes-pendente {
+  margin-block: 24px;
+}

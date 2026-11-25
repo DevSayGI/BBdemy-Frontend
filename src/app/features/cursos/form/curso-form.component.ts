@@ -17,6 +17,7 @@ import { GestaoCursosService } from '../../gestao-cursos/gestao-cursos.service';
 import { CursoDataService } from '../curso-data.service';
 import { Aula, CursoDetalhe, CursoEdicao, Material } from '../curso.models';
 import { CATEGORIAS, podeEditar, problemasDeEnvio } from './curso-form.regras';
+import { CursosSemelhantesComponent } from '../semelhantes/cursos-semelhantes.component';
 import { EstruturaCursoComponent } from './estrutura/estrutura-curso.component';
 
 type Carregamento = 'carregando' | 'pronto' | 'erro';
@@ -24,7 +25,7 @@ type Acao = 'ocioso' | 'salvando' | 'enviando';
 
 @Component({
   selector: 'app-curso-form',
-  imports: [ReactiveFormsModule, RouterLink, EstruturaCursoComponent],
+  imports: [ReactiveFormsModule, RouterLink, EstruturaCursoComponent, CursosSemelhantesComponent],
   templateUrl: './curso-form.component.html',
   styleUrl: './curso-form.component.css',
 })
@@ -47,6 +48,8 @@ export class CursoFormComponent {
   protected readonly mensagem = signal<string | null>(null);
   protected readonly erro = signal<string | null>(null);
   protected readonly problemas = signal<string[]>([]);
+  /** Conta os salvamentos: a cada um, o alerta de cursos semelhantes (FE-19) é refeito. */
+  protected readonly salvamentos = signal(0);
 
   protected readonly editavel = computed(() => podeEditar(this.status()));
   protected readonly infoStatus = computed(() => {
@@ -126,6 +129,7 @@ export class CursoFormComponent {
         this.aplicar(curso);
         if (status === 'EM_REVISAO') this.gestaoCursos.registrarEnvio(curso);
         this.acao.set('ocioso');
+        this.salvamentos.update((n) => n + 1);
         this.mensagem.set(
           status === 'RASCUNHO'
             ? 'Rascunho salvo. Você pode continuar editando quando quiser.'

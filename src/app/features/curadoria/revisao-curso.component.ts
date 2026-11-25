@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { CLASSE_STATUS, CursoGestao, ROTULO_STATUS, ultimaDecisao } from '../gestao-cursos/gestao.models';
 import { GestaoCursosService, ehNaoEncontrado } from '../gestao-cursos/gestao-cursos.service';
+import { CursosSemelhantesComponent } from '../cursos/semelhantes/cursos-semelhantes.component';
 import { MOTIVO_MINIMO } from './fila-curadoria.component';
 
 type Estado = 'carregando' | 'pronto' | 'nao-encontrado' | 'erro';
@@ -17,7 +18,7 @@ type Estado = 'carregando' | 'pronto' | 'nao-encontrado' | 'erro';
  */
 @Component({
   selector: 'app-revisao-curso',
-  imports: [DatePipe, ReactiveFormsModule, RouterLink],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink, CursosSemelhantesComponent],
   templateUrl: './revisao-curso.component.html',
   styleUrl: './revisao-curso.component.css',
 })

@@ -104,6 +104,11 @@ export class MockCursosStore {
       .map((c) => ({ ...c, iniciado: this.iniciados.has(c.id as string) }));
   }
 
+  /** Cursos publicados e em revisão: contra eles um curso é comparado (FE-19). */
+  paraComparacao(): CursoDetalheApi[] {
+    return this.cursos.filter((c) => c.status === 'PUBLICADO' || c.status === 'EM_REVISAO');
+  }
+
   buscar(id: string): CursoDetalheApi | null {
     const curso = this.cursos.find((c) => c.id === id);
     return curso ? { ...curso, iniciado: this.iniciados.has(id) } : null;

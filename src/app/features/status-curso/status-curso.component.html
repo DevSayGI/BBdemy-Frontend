@@ -75,6 +75,8 @@
         }
       }
 
+      <app-cursos-semelhantes [cursoId]="c.id" modo="instrutor" />
+
       <section class="card" aria-labelledby="t-historico">
         <h2 id="t-historico">Linha do tempo</h2>
         @if (linhaDoTempo().length) {

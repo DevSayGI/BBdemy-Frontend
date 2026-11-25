@@ -95,6 +95,14 @@
 
       <app-estrutura-curso [(aulas)]="aulas" [(materiais)]="materiais" [editavel]="editavel()" />
 
+      @if (cursoId(); as idCurso) {
+        <app-cursos-semelhantes [cursoId]="idCurso" [gatilho]="salvamentos()" modo="instrutor" />
+      } @else {
+        <p class="alerta alerta-info semelhantes-pendente">
+          Salve o rascunho para a IA verificar se já existem cursos semelhantes ao seu.
+        </p>
+      }
+
       @if (editavel()) {
         <div class="acoes">
           <button type="button" class="btn btn-contorno" [disabled]="acao() !== 'ocioso'" (click)="salvarRascunho()">
