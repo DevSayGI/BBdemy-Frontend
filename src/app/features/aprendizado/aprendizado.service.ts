@@ -1,9 +1,10 @@
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, InjectionToken, PLATFORM_ID, inject } from '@angular/core';
-import { Observable, defer, of, throwError } from 'rxjs';
+import { Observable, catchError, defer, delay, forkJoin, map, of, throwError } from 'rxjs';
 import { API_URL, USE_MOCK_API } from '../../core/api.config';
 import { AuthService } from '../../core/auth/auth.service';
+import { CatalogoDataService } from '../catalogo/catalogo-data.service';
 import { MockCursosStore } from '../cursos/curso.mock';
 import { paraCursoDetalhe } from '../cursos/curso-data.service';
 import { CursoDetalhe } from '../cursos/curso.models';
@@ -38,6 +39,7 @@ export class AprendizadoService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
   private readonly mock = inject(MockCursosStore);
+  private readonly catalogo = inject(CatalogoDataService);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly memoria = new Map<string, Record<string, ProgressoCurso>>();
   readonly demonstracao = inject(APRENDIZADO_MOCK);
@@ -93,9 +95,14 @@ export class AprendizadoService {
     if (!this.demonstracao)
       return this.http.get<Recomendacao[]>(`${API_URL}/alunos/me/recomendacoes`);
     return defer(() => {
+      // Para demonstrar o fallback (FE-18): localStorage.setItem('bbdemy.mock.ia-indisponivel', '1')
+      if (this.lerFlag('bbdemy.mock.ia-indisponivel'))
+        return throwError(() => new Error('Serviço de recomendação indisponível'));
       const inscritos = this.inscritos(this.ler());
       const titulosIniciados = new Set(inscritos.map((c) => c.titulo));
       const categorias = new Set(inscritos.map((c) => c.categoria));
+      const votos = this.lerVotos();
+      const personalizada = inscritos.length > 0;
       // Os ids c1/p1 são cópias dos cursos do catálogo usadas pelas Homes do mock.
       const cursos = this.mock
         .listar()
@@ -104,16 +111,71 @@ export class AprendizadoService {
         cursos
           .sort((a, b) => Number(categorias.has(b.categoria)) - Number(categorias.has(a.categoria)))
           .slice(0, 3)
-          .map((c) => ({
-            id: c.id as string,
-            titulo: c.titulo || '',
-            categoria: c.categoria || '',
-            motivo: categorias.has(c.categoria)
-              ? `Porque você está aprendendo sobre ${c.categoria}.`
-              : 'Uma nova área para ampliar seus conhecimentos.',
-          })),
+          .map(
+            (c): Recomendacao => ({
+              id: c.id as string,
+              titulo: c.titulo || '',
+              categoria: c.categoria || '',
+              motivo: !personalizada
+                ? 'Um dos cursos mais procurados da plataforma.'
+                : categorias.has(c.categoria)
+                  ? `Porque você está aprendendo sobre ${c.categoria}.`
+                  : 'Uma nova área para ampliar seus conhecimentos.',
+              origem: personalizada ? 'IA' : 'FALLBACK',
+              util: votos[c.id as string] ?? null,
+            }),
+          ),
       );
     });
+  }
+
+  /**
+   * FE-17: registra se a recomendação foi útil (true) ou não (false).
+   * Back-end: POST /alunos/me/recomendacoes/:cursoId/feedback  { util, origem }
+   */
+  avaliarRecomendacao(recomendacao: Recomendacao, util: boolean): Observable<void> {
+    if (!this.demonstracao)
+      return this.http
+        .post<unknown>(
+          `${API_URL}/alunos/me/recomendacoes/${encodeURIComponent(recomendacao.id)}/feedback`,
+          { util, origem: recomendacao.origem ?? null },
+        )
+        .pipe(map(() => undefined));
+    return defer(() => {
+      this.salvarVotos({ ...this.lerVotos(), [recomendacao.id]: util });
+      return of(undefined).pipe(delay(250));
+    });
+  }
+
+  /**
+   * FE-18: alternativa quando não há recomendação personalizada (IA fora do ar ou erro na chamada):
+   * os cursos mais bem avaliados do catálogo em que o aluno ainda não está.
+   */
+  destaques(limite = 3): Observable<Recomendacao[]> {
+    return forkJoin({
+      catalogo: this.catalogo.listar(),
+      meus: this.historico().pipe(catchError(() => of([] as CursoAprendizado[]))),
+    }).pipe(
+      map(({ catalogo, meus }) => {
+        const ids = new Set(meus.map((c) => c.id));
+        const titulos = new Set(meus.map((c) => c.titulo));
+        const votos: Record<string, boolean> = this.demonstracao ? this.lerVotos() : {};
+        return catalogo
+          .filter((c) => !ids.has(c.id) && !titulos.has(c.titulo))
+          .sort((a, b) => (b.avaliacaoMedia ?? 0) - (a.avaliacaoMedia ?? 0))
+          .slice(0, limite)
+          .map(
+            (c): Recomendacao => ({
+              id: c.id,
+              titulo: c.titulo,
+              categoria: c.categoria,
+              motivo: 'Curso em destaque no catálogo da plataforma.',
+              origem: 'FALLBACK',
+              util: votos[c.id] ?? null,
+            }),
+          );
+      }),
+    );
   }
   /** Cursos em que o aluno se inscreveu ou já abriu alguma aula. */
   private inscritos(registros: Record<string, ProgressoCurso>) {
@@ -141,6 +203,33 @@ export class AprendizadoService {
       if (this.browser) localStorage.setItem(this.chave(), JSON.stringify(dados));
     } catch {
       /* memória preservada */
+    }
+  }
+
+  // ---- feedback das recomendações (modo demonstração) ----
+  private lerFlag(chave: string): boolean {
+    try {
+      return this.browser && localStorage.getItem(chave) === '1';
+    } catch {
+      return false;
+    }
+  }
+  private chaveVotos(): string {
+    return `bbdemy.recomendacoes.feedback.v1.${this.auth.usuario()?.id ?? 'anonimo'}`;
+  }
+  private lerVotos(): Record<string, boolean> {
+    try {
+      const valor = this.browser ? JSON.parse(localStorage.getItem(this.chaveVotos()) ?? '{}') : {};
+      return valor && typeof valor === 'object' && !Array.isArray(valor) ? valor : {};
+    } catch {
+      return {};
+    }
+  }
+  private salvarVotos(votos: Record<string, boolean>): void {
+    try {
+      if (this.browser) localStorage.setItem(this.chaveVotos(), JSON.stringify(votos));
+    } catch {
+      /* sem storage: o voto vale só até recarregar a página */
     }
   }
 }

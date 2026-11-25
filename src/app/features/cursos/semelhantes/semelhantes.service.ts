@@ -1,0 +1,94 @@
+// =====================================================================
+// FE-19 · Cursos semelhantes — acesso aos dados
+// =====================================================================
+// Back-end: GET /cursos/:id/semelhantes (instrutor do curso ou curadoria).
+// Com USE_MOCK_API = true a comparação é feita aqui, pelas palavras dos cursos simulados.
+
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, defer, delay, of } from 'rxjs';
+
+import { API_URL, USE_MOCK_API } from '../../../core/api.config';
+import { MockCursosStore } from '../curso.mock';
+import { CursoDetalheApi } from '../curso.models';
+
+export interface CursoSemelhante {
+  id: string;
+  titulo: string;
+  categoria: string;
+  instrutor: string;
+  /** RASCUNHO | EM_REVISAO | PUBLICADO | REJEITADO. */
+  status: string;
+  /** 0 a 100. */
+  similaridade: number;
+  /** "IA" (embeddings) ou "TEXTO" (comparação de palavras). */
+  origem?: string;
+}
+
+export const LIMITE_SEMELHANCA_DEMO = 30;
+export const MAXIMO_SEMELHANTES = 5;
+
+const IGNORADAS = new Set([
+  'para', 'com', 'sem', 'uma', 'uns', 'umas', 'dos', 'das', 'que', 'por', 'como', 'mais', 'sobre',
+  'entre', 'curso', 'aula', 'aulas', 'introducao', 'basico', 'avancado', 'nos', 'nas',
+]);
+
+function palavras(curso: CursoDetalheApi): Set<string> {
+  const aulas = (curso.aulas ?? []).map((a) => (typeof a === 'string' ? a : (a.titulo ?? '')));
+  const texto = [curso.titulo, curso.categoria, curso.descricao, ...aulas]
+    .filter(Boolean)
+    .join(' ')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase();
+  return new Set(texto.split(/[^a-z0-9]+/).filter((p) => p.length >= 3 && !IGNORADAS.has(p)));
+}
+
+/** Semelhança de 0 a 100 entre dois cursos (palavras em comum + mesma categoria). Função pura. */
+export function similaridadeEntreCursos(a: CursoDetalheApi, b: CursoDetalheApi): number {
+  const pa = palavras(a);
+  const pb = palavras(b);
+  const comuns = [...pa].filter((p) => pb.has(p)).length;
+  const todas = new Set([...pa, ...pb]).size;
+  const jaccard = todas === 0 ? 0 : comuns / todas;
+  const mesmaCategoria =
+    !!a.categoria && a.categoria.trim().toLowerCase() === (b.categoria ?? '').trim().toLowerCase();
+  return Math.round(Math.min(1, jaccard + (mesmaCategoria ? 0.25 : 0)) * 100);
+}
+
+@Injectable({ providedIn: 'root' })
+export class SemelhantesService {
+  private readonly http = inject(HttpClient);
+  private readonly mock = inject(MockCursosStore);
+
+  listar(cursoId: string): Observable<CursoSemelhante[]> {
+    if (!USE_MOCK_API) {
+      return this.http.get<CursoSemelhante[]>(
+        `${API_URL}/cursos/${encodeURIComponent(cursoId)}/semelhantes`,
+      );
+    }
+    return defer(() => {
+      const curso = this.mock.buscar(cursoId);
+      if (!curso) return of([]);
+      const lista = this.mock
+        .paraComparacao()
+        // Os ids c1/p1 são cópias dos cursos do catálogo usadas pelas Homes do mock.
+        .filter((c) => c.id !== cursoId && !/^[cp]\d+$/.test(c.id as string))
+        .map(
+          (c): CursoSemelhante => ({
+            id: c.id as string,
+            titulo: c.titulo || 'Curso sem título',
+            categoria: c.categoria || 'Sem categoria',
+            instrutor: c.instrutor ?? '',
+            status: c.status ?? 'PUBLICADO',
+            similaridade: similaridadeEntreCursos(curso, c),
+            origem: 'TEXTO',
+          }),
+        )
+        .filter((c) => c.similaridade >= LIMITE_SEMELHANCA_DEMO)
+        .sort((x, y) => y.similaridade - x.similaridade)
+        .slice(0, MAXIMO_SEMELHANTES);
+      return of(lista).pipe(delay(300));
+    });
+  }
+}

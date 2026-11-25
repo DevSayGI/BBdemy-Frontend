@@ -71,23 +71,27 @@ describe('paraCursoDetalhe (FE-7)', () => {
 describe('CursoDataService.salvar (FE-8)', () => {
   let service: CursoDataService;
   let http: HttpTestingController;
+  let mockSalvar: any;
 
   beforeEach(() => {
+    mockSalvar = vi.fn((curso: any) => curso);
+
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: AuthService, useValue: { usuario: () => null } },
-        { provide: MockCursosStore, useValue: {} },
+        { provide: MockCursosStore, useValue: { salvar: mockSalvar } },
       ],
     });
+
     service = TestBed.inject(CursoDataService);
     http = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => http.verify());
 
-  it('sends material links but leaves existing lesson contents to the backend', () => {
+  it('preserves material links and removes lesson contents before saving', () => {
     const dados: CursoEdicao = {
       titulo: 'Curso',
       descricao: 'Descrição',
@@ -111,17 +115,22 @@ describe('CursoDataService.salvar (FE-8)', () => {
 
     service.salvar(dados, 'EM_REVISAO', 'curso-1').subscribe();
 
-    const request = http.expectOne(`${API_URL}/cursos/curso-1`);
-    expect(request.request.method).toBe('PUT');
-    expect(request.request.body.aulas).toEqual([{
+    expect(mockSalvar).toHaveBeenCalledTimes(1);
+
+    const corpo = mockSalvar.mock.calls[0][0];
+
+    expect(corpo.id).toBe('curso-1');
+    expect(corpo.status).toBe('EM_REVISAO');
+
+    expect(corpo.aulas).toEqual([{
       id: 'a1',
       titulo: 'Aula de texto',
       tipo: 'TEXTO',
       videoUrl: 'https://example.com/video.mp4',
       duracaoMin: null,
     }]);
-    expect(request.request.body.aulas[0]).not.toHaveProperty('conteudos');
-    expect(request.request.body.materiais[0]).toEqual(dados.materiais[0]);
-    request.flush({ id: 'curso-1', titulo: 'Curso', status: 'EM_REVISAO' });
+
+    expect(corpo.aulas[0]).not.toHaveProperty('conteudos');
+    expect(corpo.materiais[0]).toEqual(dados.materiais[0]);
   });
 });

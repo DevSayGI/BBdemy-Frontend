@@ -74,9 +74,9 @@ export class CursoDataService {
   obter(id: string): Observable<CursoDetalhe> {
     const origem$: Observable<CursoDetalheApi> = USE_MOCK_API
       ? defer(() => {
-          const curso = this.mock.buscar(id);
-          return curso ? of(curso) : throwError(() => new HttpErrorResponse({ status: 404 }));
-        }).pipe(delay(300))
+        const curso = this.mock.buscar(id);
+        return curso ? of(curso) : throwError(() => new HttpErrorResponse({ status: 404 }));
+      }).pipe(delay(300))
       : this.http.get<CursoDetalheApi>(`${API_URL}/cursos/${encodeURIComponent(id)}`);
 
     return origem$.pipe(map(paraCursoDetalhe));
@@ -86,9 +86,9 @@ export class CursoDataService {
   iniciar(id: string): Observable<void> {
     return USE_MOCK_API
       ? defer(() => {
-          this.mock.iniciar(id);
-          return of(undefined);
-        }).pipe(delay(300))
+        this.mock.iniciar(id);
+        return of(undefined);
+      }).pipe(delay(300))
       : this.http.post<void>(`${API_URL}/cursos/${encodeURIComponent(id)}/inscricoes`, null);
   }
 

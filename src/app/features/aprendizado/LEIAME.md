@@ -1,11 +1,11 @@
-# Sala de aula (FE-13), progresso (FE-14), histórico (FE-15) e recomendações (FE-16)
+# Sala de aula (FE-13), progresso (FE-14), histórico (FE-15), recomendações (FE-16), feedback (FE-17) e fallback (FE-18)
 
 | Arquivo | Task | O que faz |
 |---|---|---|
 | `player.component.*` | FE-13 | Sala de aula em `/aluno/cursos/:id/aulas`: vídeo (arquivo, YouTube ou Vimeo), módulos, resumo, materiais, anterior/próxima e "Marcar como concluída" |
 | `progresso.component.ts` | FE-14 | Percentual, aulas concluídas e restantes, módulo atual e próxima aula |
 | `acompanhamento.component.*` | FE-15 | `/aluno/meus-cursos` e `/aluno/acompanhamento`: cursos com progresso, filtros e "continuar de onde parei" |
-| `recomendacoes.component.ts` | FE-16 | Cursos recomendados, com o motivo, na Home e no acompanhamento |
+| `recomendacoes.component.ts` | FE-16/17/18 | Cursos recomendados com o motivo, botões **Foi útil / Não ajudou** em cada card (FE-17) e aviso + cursos em destaque quando não há dados ou a IA/servidor está fora (FE-18). Aparece na Home e no acompanhamento do aluno |
 | `aprendizado.service.ts` | todas | Progresso, histórico e recomendações (mock ou API) |
 
 ## Como testar
@@ -47,3 +47,12 @@ Exemplo de `ProgressoCurso`:
 ```
 
 Em `GET /cursos/:id`, as aulas aceitam os campos opcionais `modulo` e `resumo` (ou `conteudos[].resumo`). Sem módulo, as aulas ficam em "Conteúdo do curso". Os materiais seguem `materiais: [{ id, nome, tipo, url, aulaId }]`, com `aulaId: null` para material do curso todo.
+
+## FE-17, FE-18 e FE-19 (back-end já implementado)
+
+- `POST /alunos/me/recomendacoes/:cursoId/feedback` com `{ util: true|false, origem }`. Votar de novo troca o voto. `GET /alunos/me/recomendacoes` devolve `origem` (`IA` | `FALLBACK`) e `util` (voto do usuário ou `null`).
+- `GET /cursos/:id/semelhantes` (PROFESSOR dono do curso ou ADMIN) devolve `[{ id, titulo, categoria, instrutor, status, similaridade (0-100), origem }]`. O alerta (`features/cursos/semelhantes`) aparece no formulário do curso, no status do curso (instrutor) e na revisão (curador).
+
+### Demonstrar o fallback com `USE_MOCK_API = true`
+
+No console do navegador, `localStorage.setItem('bbdemy.mock.ia-indisponivel', '1')` e recarregue a Home do aluno: a chamada falha e aparece o aviso com os cursos em destaque. `localStorage.removeItem('bbdemy.mock.ia-indisponivel')` volta ao normal. Com o back real, o fallback aparece sozinho para aluno sem inscrições ou com a IA desligada (`bbdemy.ia.habilitada=false`).
