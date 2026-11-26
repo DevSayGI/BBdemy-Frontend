@@ -21,7 +21,7 @@ const CLASSE_STATUS: Record<string, string> = {
 /**
  * FE-19 · Alerta de cursos semelhantes
  *
- * Quando a IA encontra cursos parecidos, o instrutor (ao editar o curso) e o curador (ao revisar)
+ * Quando a busca encontra cursos parecidos, o instrutor (ao editar o curso) e o curador (ao revisar)
  * veem o alerta com os dados de cada um. Sem cursos parecidos, a tela diz isso, em vez de ficar em branco.
  * Uso: <app-cursos-semelhantes [cursoId]="id" modo="curador" />
  */
@@ -48,9 +48,9 @@ const CLASSE_STATUS: Record<string, string> = {
             </h2>
             <p class="intro">
               @if (modo() === 'curador') {
-                A IA encontrou cursos parecidos com este. Confira se há conteúdo repetido antes de decidir.
+                A busca encontrou cursos parecidos com este. Confira se há conteúdo repetido antes de decidir.
               } @else {
-                A IA encontrou cursos parecidos com o seu. Confira se o seu conteúdo traz algo novo
+                A busca encontrou cursos parecidos com o seu. Confira se o seu conteúdo traz algo novo
                 antes de enviar para a curadoria.
               }
             </p>
@@ -60,6 +60,9 @@ const CLASSE_STATUS: Record<string, string> = {
                   <div class="info">
                     <strong>{{ c.titulo }}</strong>
                     <span class="meta">{{ c.categoria }} · Instrutor: {{ c.instrutor || '—' }}</span>
+                    @if (c.criteriosEmComum.length > 0) {
+                      <span class="meta">Em comum: {{ rotuloCriterios(c.criteriosEmComum) }}</span>
+                    }
                   </div>
                   <span class="chip {{ classe(c.status) }}">{{ rotulo(c.status) }}</span>
                   <div class="semelhanca">
@@ -189,7 +192,7 @@ export class CursosSemelhantesComponent {
   protected carregar(): void {
     this.pedido?.unsubscribe();
     this.estado.set('carregando');
-    this.pedido = this.servico.listar(this.cursoId()).subscribe({
+    this.pedido = this.servico.listar(this.cursoId(), this.modo()).subscribe({
       next: (lista) => {
         this.itens.set(lista);
         this.estado.set('pronto');
@@ -203,5 +206,14 @@ export class CursosSemelhantesComponent {
   }
   protected classe(status: string): string {
     return CLASSE_STATUS[status] ?? 'chip-neutro';
+  }
+
+  protected rotuloCriterios(criterios: string[]): string {
+    const rotulos: Record<string, string> = {
+      TITULO: 'título',
+      DESCRICAO: 'descrição',
+      ASSUNTO: 'categoria',
+    };
+    return criterios.map((criterio) => rotulos[criterio] ?? criterio).join(', ');
   }
 }
