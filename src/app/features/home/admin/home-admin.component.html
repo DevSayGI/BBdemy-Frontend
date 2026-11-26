@@ -62,18 +62,56 @@
         <h2 id="titulo-usuarios">Gestão rápida de usuários</h2>
       </div>
       <form class="card busca" (ngSubmit)="buscarUsuario()">
-        <label for="busca-usuario">Buscar colaborador por nome ou matrícula</label>
+        <label for="busca-usuario">Buscar usuário por nome, e-mail ou matrícula</label>
         <div class="busca-linha">
           <input
             id="busca-usuario"
             class="input"
             type="search"
             [formControl]="busca"
-            placeholder="Digite o nome ou a matrícula"
+            placeholder="Digite nome, e-mail ou matrícula"
+            (input)="limparResultadosBusca()"
           />
-          <button type="submit" class="btn btn-primario">Pesquisar</button>
+          <button type="submit" class="btn btn-primario" [disabled]="buscandoUsuarios()">Pesquisar</button>
         </div>
       </form>
+
+      @if (buscandoUsuarios()) {
+        <p class="card vazio" role="status">Buscando usuários…</p>
+      } @else if (erroBuscaUsuarios()) {
+        <div class="alerta alerta-erro" role="alert">
+          Não foi possível buscar os usuários. Verifique sua sessão e tente novamente.
+        </div>
+      } @else if (buscouUsuarios() && !termoBuscado()) {
+        <p class="card vazio" role="status">Digite um nome, e-mail ou matrícula para pesquisar.</p>
+      } @else if (buscouUsuarios()) {
+        <div class="card resultados-busca" aria-live="polite">
+          <h3>
+            {{ resultadosBusca().length }}
+            {{ resultadosBusca().length === 1 ? 'usuário encontrado' : 'usuários encontrados' }}
+            para “{{ termoBuscado() }}”
+          </h3>
+          <ul>
+            @for (usuario of resultadosBusca(); track usuario.id) {
+              <li>
+                <div>
+                  <strong>{{ usuario.nome }}</strong>
+                  <span>{{ usuario.email }} · {{ usuario.matricula || 'Sem matrícula' }}</span>
+                </div>
+                <a
+                  class="btn btn-contorno btn-sm"
+                  routerLink="/admin/usuarios"
+                  [queryParams]="{ q: usuario.email }"
+                >
+                  Abrir gestão
+                </a>
+              </li>
+            } @empty {
+              <li class="sem-resultados">Nenhum usuário corresponde à busca.</li>
+            }
+          </ul>
+        </div>
+      }
     </section>
   }
 </section>

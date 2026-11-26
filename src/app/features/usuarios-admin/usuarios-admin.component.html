@@ -1,0 +1,172 @@
+<section class="container pagina">
+  <a class="voltar" routerLink="/admin">← Voltar ao painel</a>
+
+  <header class="cabecalho">
+    <h1>Gestão de usuários</h1>
+    <p>Consulte os usuários cadastrados e inclua novos acessos.</p>
+    <p class="nota-status">
+      Esta lista mostra todos os usuários cadastrados. Alterações de perfil afetam novas autenticações;
+      tokens atuais podem permanecer válidos por até 2 horas.
+    </p>
+  </header>
+
+  @if (mensagem()) {
+    <p class="alerta alerta-sucesso" role="status">{{ mensagem() }}</p>
+  }
+
+  <section class="card cadastro" aria-labelledby="titulo-cadastro">
+    <h2 id="titulo-cadastro">Cadastrar usuário</h2>
+    <form [formGroup]="cadastro" (ngSubmit)="cadastrar()" novalidate>
+      <div class="campos">
+        <div class="campo">
+          <label for="nome">Nome</label>
+          <input id="nome" class="input" type="text" formControlName="nome" autocomplete="name" />
+          @if (cadastro.controls.nome.touched && cadastro.controls.nome.invalid) {
+            <span class="erro-campo">Informe o nome.</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="email">E-mail</label>
+          <input id="email" class="input" type="email" formControlName="email" autocomplete="email" />
+          @if (cadastro.controls.email.touched && cadastro.controls.email.invalid) {
+            <span class="erro-campo">Informe um e-mail válido.</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="matricula">Matrícula <span>(opcional)</span></label>
+          <input id="matricula" class="input" type="text" formControlName="matricula" />
+        </div>
+
+        <div class="campo">
+          <label for="senha">Senha inicial</label>
+          <input id="senha" class="input" type="password" formControlName="senha" autocomplete="new-password" />
+          @if (cadastro.controls.senha.touched && cadastro.controls.senha.invalid) {
+            <span class="erro-campo">A senha deve ter pelo menos 6 caracteres.</span>
+          }
+        </div>
+      </div>
+
+      <p class="nota-status">Novos cadastros recebem o perfil Aluno.</p>
+
+      @if (erroCadastro()) {
+        <p class="alerta alerta-erro" role="alert">{{ erroCadastro() }}</p>
+      }
+
+      <button class="btn btn-primario" type="submit" [disabled]="cadastrando()">
+        {{ cadastrando() ? 'Cadastrando…' : 'Cadastrar usuário' }}
+      </button>
+    </form>
+  </section>
+
+  <section class="secao" aria-labelledby="titulo-lista">
+    <div class="secao-cabecalho">
+      <div>
+        <h2 id="titulo-lista">Usuários cadastrados</h2>
+        @if (!carregando() && !erroLista()) {
+          <p>{{ filtrados().length }} de {{ usuarios().length }} usuários</p>
+        }
+      </div>
+      <button class="btn btn-contorno btn-sm" type="button" (click)="carregar()" [disabled]="carregando()">
+        Atualizar lista
+      </button>
+    </div>
+
+    <div class="card busca">
+      <label for="busca-usuario">Buscar por nome, e-mail ou matrícula</label>
+      <input
+        id="busca-usuario"
+        class="input"
+        type="search"
+        [formControl]="busca"
+        placeholder="Digite para filtrar os usuários"
+      />
+    </div>
+
+    @if (carregando()) {
+      <p class="vazio" role="status">Carregando usuários…</p>
+    } @else if (erroLista()) {
+      <div class="alerta alerta-erro erro-lista" role="alert">
+        <span>Não foi possível carregar os usuários.</span>
+        <button class="btn btn-contorno btn-sm" type="button" (click)="carregar()">Tentar novamente</button>
+      </div>
+    } @else if (filtrados().length) {
+      <div class="card tabela-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Nome</th>
+              <th scope="col">E-mail</th>
+              <th scope="col">Matrícula</th>
+              <th scope="col">Perfil</th>
+              <th scope="col">Pontos</th>
+              <th scope="col">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (usuario of filtrados(); track usuario.id) {
+              <tr>
+                <td>{{ usuario.nome }}</td>
+                <td>{{ usuario.email }}</td>
+                <td>{{ usuario.matricula || '—' }}</td>
+                <td>
+                  @if (usuarioEditando() === usuario.id) {
+                    <div class="edicao-perfil">
+                      <label class="sr-only" [for]="'perfil-' + usuario.id">Perfil de {{ usuario.nome }}</label>
+                      <select
+                        class="input"
+                        [id]="'perfil-' + usuario.id"
+                        [formControl]="perfilEdicao"
+                      >
+                        <option value="ALUNO">Aluno</option>
+                        <option value="PROFESSOR">Professor</option>
+                        <option value="ADMIN">Administrador</option>
+                      </select>
+                    </div>
+                  } @else {
+                    <span class="chip chip-neutro">{{ rotuloPerfil[usuario.perfil] }}</span>
+                  }
+                </td>
+                <td>{{ usuario.pontos ?? 0 }}</td>
+                <td>
+                  @if (usuarioEditando() === usuario.id) {
+                    <div class="acoes-perfil">
+                      <button
+                        class="btn btn-primario btn-sm"
+                        type="button"
+                        [disabled]="salvandoPerfil() || perfilEdicao.value === usuario.perfil"
+                        (click)="salvarPerfil(usuario)"
+                      >
+                        {{ salvandoPerfil() ? 'Salvando…' : 'Salvar' }}
+                      </button>
+                      <button
+                        class="btn btn-contorno btn-sm"
+                        type="button"
+                        [disabled]="salvandoPerfil()"
+                        (click)="cancelarEdicaoPerfil()"
+                      >
+                        Cancelar
+                      </button>
+                      @if (erroPerfil()) {
+                        <span class="erro-campo" role="alert">{{ erroPerfil() }}</span>
+                      }
+                    </div>
+                  } @else {
+                    <button class="btn btn-contorno btn-sm" type="button" (click)="editarPerfil(usuario)">
+                      Alterar perfil
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="card vazio">
+        {{ usuarios().length ? 'Nenhum usuário corresponde à busca.' : 'Ainda não há usuários cadastrados.' }}
+      </p>
+    }
+  </section>
+</section>

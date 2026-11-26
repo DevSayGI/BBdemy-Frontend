@@ -72,12 +72,50 @@ a.indicador:hover {
 .busca-linha .input {
   flex: 1;
 }
+.resultados-busca {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.resultados-busca h3 {
+  color: var(--cor-azul);
+  font: 600 1rem/1.3 var(--fonte);
+}
+.resultados-busca ul {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+.resultados-busca li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--cor-borda);
+}
+.resultados-busca li div {
+  display: grid;
+  gap: 2px;
+}
+.resultados-busca li span,
+.sem-resultados {
+  color: var(--cor-texto-2);
+  font-size: 0.875rem;
+}
+.resultados-busca .sem-resultados {
+  display: block;
+}
 
 @media (max-width: 520px) {
   .fila {
     grid-template-columns: 1fr;
   }
-  .busca-linha {
+  .busca-linha,
+  .resultados-busca li {
     flex-direction: column;
+    align-items: stretch;
   }
 }
