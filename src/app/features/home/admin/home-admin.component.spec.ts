@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { signal } from '@angular/core';
@@ -36,8 +35,11 @@ function montar() {
   return { fixture, el: fixture.nativeElement as HTMLElement, usuariosService };
 }
 
-function submeterPesquisa(fixture: ReturnType<typeof TestBed.createComponent<HomeAdminComponent>>): void {
-  fixture.debugElement.query(By.css('form')).triggerEventHandler('ngSubmit', new Event('submit'));
+function submeterPesquisa(fixture: ReturnType<typeof TestBed.createComponent<HomeAdminComponent>>): boolean {
+  const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
+  const evento = new Event('submit', { bubbles: true, cancelable: true });
+  form.dispatchEvent(evento);
+  return evento.defaultPrevented;
 }
 
 describe('HomeAdminComponent - busca rápida de usuários', () => {
@@ -47,9 +49,10 @@ describe('HomeAdminComponent - busca rápida de usuários', () => {
     campo.value = 'bia@';
     campo.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
-    submeterPesquisa(fixture);
+    const submitFoiPrevenido = submeterPesquisa(fixture);
     fixture.detectChanges();
 
+    expect(submitFoiPrevenido).toBe(true);
     expect(usuariosService.listar).toHaveBeenCalledOnce();
     expect(el.textContent).toContain('Beatriz Lima');
     expect(el.textContent).not.toContain('Ana Costa');

@@ -61,14 +61,14 @@
       <div class="secao-cabecalho">
         <h2 id="titulo-usuarios">Gestão rápida de usuários</h2>
       </div>
-      <form class="card busca" (ngSubmit)="buscarUsuario()">
+      <form class="card busca" [formGroup]="formularioBusca" (ngSubmit)="buscarUsuario()">
         <label for="busca-usuario">Buscar usuário por nome, e-mail ou matrícula</label>
         <div class="busca-linha">
           <input
             id="busca-usuario"
             class="input"
             type="search"
-            [formControl]="busca"
+            formControlName="termo"
             placeholder="Digite nome, e-mail ou matrícula"
             (input)="limparResultadosBusca()"
           />

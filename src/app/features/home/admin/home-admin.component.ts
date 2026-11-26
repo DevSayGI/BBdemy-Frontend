@@ -27,7 +27,9 @@ export class HomeAdminComponent {
   protected readonly usuario = inject(AuthService).usuario;
   protected readonly primeiroNome = computed(() => this.usuario()?.nome.split(' ')[0] ?? '');
 
-  protected readonly busca = inject(NonNullableFormBuilder).control('');
+  private readonly formulario = inject(NonNullableFormBuilder);
+  protected readonly formularioBusca = this.formulario.group({ termo: '' });
+  protected readonly busca = this.formularioBusca.controls.termo;
   protected readonly resultadosBusca = signal<UsuarioAdministracao[]>([]);
   protected readonly buscandoUsuarios = signal(false);
   protected readonly buscouUsuarios = signal(false);

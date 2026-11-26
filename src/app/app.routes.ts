@@ -3,9 +3,6 @@ import { Routes } from '@angular/router';
 import { authGuard, homeRedirectGuard, perfilGuard, visitanteGuard } from './core/auth/auth.guards';
 import { ShellComponent } from './core/layout/shell.component';
 
-const emConstrucao = () =>
-  import('./features/em-construcao/em-construcao.component').then((m) => m.EmConstrucaoComponent);
-
 const cursoForm = () =>
   import('./features/cursos/form/curso-form.component').then((m) => m.CursoFormComponent);
 const edicaoCurso = () =>
@@ -197,7 +194,10 @@ export const routes: Routes = [
             path: 'usuarios',
             title: 'Usuários | BBdemy',
             data: { titulo: 'Gestão de usuários' },
-            loadComponent: emConstrucao,
+            loadComponent: () =>
+              import('./features/usuarios-admin/usuarios-admin.component').then(
+                (m) => m.UsuariosAdminComponent,
+              ),
           },
           {
             path: 'perfil',
