@@ -23,6 +23,9 @@
       <span class="chip">{{ c.categoria }}</span>
       <h1>{{ c.titulo }}</h1>
       <p>Um novo passo na sua jornada de aprendizado.</p>
+      <a class="btn btn-contorno btn-sm" [routerLink]="['/aluno/cursos', c.id, 'forum']"
+        >💬 Fórum do curso — tire suas dúvidas</a
+      >
     </header>
     <div class="player-grid">
       <div class="principal">

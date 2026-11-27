@@ -38,9 +38,33 @@
           }
           <span class="suave">{{ t.em | date: 'dd/MM/yyyy HH:mm' }}</span>
         </div>
-        <p class="texto">{{ t.texto }}</p>
+        @if (editando() === 'topico') {
+          <div class="campo">
+            <label for="e-titulo">Título</label>
+            <input id="e-titulo" class="input" [formControl]="edicaoTitulo" [class.invalido]="edicaoTitulo.touched && edicaoTitulo.invalid" autocomplete="off" />
+            @if (edicaoTitulo.touched && edicaoTitulo.invalid) {
+              <span class="erro-campo">Escreva um título com pelo menos {{ limites.TITULO_MINIMO }} caracteres.</span>
+            }
+          </div>
+          <div class="campo">
+            <label for="e-texto">Sua dúvida</label>
+            <textarea id="e-texto" class="input" rows="5" [formControl]="edicaoTexto" [class.invalido]="edicaoTexto.touched && edicaoTexto.invalid"></textarea>
+            @if (edicaoTexto.touched && edicaoTexto.invalid) {
+              <span class="erro-campo">Explique a dúvida com pelo menos {{ limites.TEXTO_MINIMO }} caracteres.</span>
+            }
+          </div>
+          <div class="acoes">
+            <button type="button" class="btn btn-primario btn-sm" (click)="salvarTopico()">Salvar alterações</button>
+            <button type="button" class="btn btn-contorno btn-sm" (click)="cancelarEdicao()">Cancelar</button>
+          </div>
+        } @else {
+          <p class="texto">{{ t.texto }}</p>
+          @if (t.editadoEm) {
+            <p class="suave editado">Editada em {{ t.editadoEm | date: 'dd/MM/yyyy HH:mm' }}</p>
+          }
+        }
 
-        @if (podeAlterar(t.autorId)) {
+        @if (editando() !== 'topico' && podeAlterar(t.autorId)) {
           @if (confirmando() === 'topico') {
             <div class="confirmacao" role="alertdialog" aria-label="Confirmar exclusão da pergunta">
               <p>Excluir esta pergunta e todas as respostas?</p>
@@ -51,6 +75,9 @@
             </div>
           } @else {
             <div class="acoes">
+              @if (ehAutor(t.autorId)) {
+                <button type="button" class="btn btn-contorno btn-sm" (click)="editarTopico(t)">Editar pergunta</button>
+              }
               <button type="button" class="btn btn-contorno btn-sm" (click)="alternarResolvido()">
                 {{ t.resolvido ? 'Reabrir pergunta' : 'Marcar como resolvida' }}
               </button>
@@ -76,9 +103,28 @@
                 }
                 <span class="suave">{{ r.em | date: 'dd/MM/yyyy HH:mm' }}</span>
               </div>
-              <p class="texto">{{ r.texto }}</p>
+              @if (editando() === 'resposta:' + r.id) {
+                <div class="campo">
+                  <label [attr.for]="'e-resp-' + r.id">Editar resposta</label>
+                  <textarea [attr.id]="'e-resp-' + r.id" class="input" rows="4" [formControl]="edicaoResposta" [class.invalido]="edicaoResposta.touched && edicaoResposta.invalid"></textarea>
+                  @if (edicaoResposta.touched && edicaoResposta.invalid) {
+                    <span class="erro-campo">Escreva pelo menos {{ limites.RESPOSTA_MINIMA }} caracteres.</span>
+                  }
+                </div>
+                <div class="acoes">
+                  <button type="button" class="btn btn-primario btn-sm" (click)="salvarResposta(r.id)">Salvar alterações</button>
+                  <button type="button" class="btn btn-contorno btn-sm" (click)="cancelarEdicao()">Cancelar</button>
+                </div>
+              } @else {
+                <p class="texto">{{ r.texto }}</p>
+                @if (r.editadoEm) {
+                  <p class="suave editado">Editada em {{ r.editadoEm | date: 'dd/MM/yyyy HH:mm' }}</p>
+                }
+              }
 
-              @if (confirmando() === 'resposta:' + r.id) {
+              @if (editando() === 'resposta:' + r.id) {
+                <!-- editando: os botões ficam no formulário acima -->
+              } @else if (confirmando() === 'resposta:' + r.id) {
                 <div class="confirmacao" role="alertdialog" aria-label="Confirmar exclusão da resposta">
                   <p>Excluir esta resposta?</p>
                   <div class="acoes">
@@ -88,6 +134,9 @@
                 </div>
               } @else if (podeAlterar(r.autorId)) {
                 <div class="acoes">
+                  @if (ehAutor(r.autorId)) {
+                    <button type="button" class="btn btn-contorno btn-sm" (click)="editarResposta(r)">Editar resposta</button>
+                  }
                   @if (moderador()) {
                     <button type="button" class="btn btn-contorno btn-sm" (click)="marcarOficial(r.id)">
                       {{ r.oficial ? 'Remover marca de oficial' : 'Marcar como resposta oficial' }}

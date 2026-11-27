@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,6 +10,17 @@ import { TEXTO_MAXIMO, TEXTO_MINIMO, TITULO_MAXIMO, TITULO_MINIMO, Topico } from
 import { ForumService } from './forum.service';
 
 type Filtro = 'todas' | 'sem-resposta' | 'resolvidas';
+export type AreaForum = 'aluno' | 'professor' | 'admin';
+
+export function rotaVoltar(area: AreaForum, cursoId: string): string[] {
+  if (area === 'admin') return ['/admin/foruns'];
+  return [`/${area}/cursos`, cursoId];
+}
+export const ROTULO_VOLTAR: Record<AreaForum, string> = {
+  aluno: '← Voltar ao curso',
+  professor: '← Voltar ao curso',
+  admin: '← Voltar à lista de fóruns',
+};
 
 /** Tira acentos e maiúsculas para a busca ("Instalação" encontra "instalacao"). */
 export function normalizar(texto: string): string {
@@ -16,10 +28,10 @@ export function normalizar(texto: string): string {
 }
 
 /**
- * FE-12A · Fórum dentro do curso   (rotas /aluno/cursos/:id/forum e /professor/cursos/:id/forum)
+ * FE-12A · Fórum dentro do curso   (rotas /aluno|professor|admin/cursos/:id/forum)
  *
  * Lista as perguntas do curso, com busca e filtro, e permite fazer uma nova pergunta.
- * A mesma tela atende aluno e professor (a rota diz qual em `data.area`).
+ * A mesma tela atende aluno, professor e administrador (a rota diz qual em `data.area`).
  */
 @Component({
   selector: 'app-forum-lista',
@@ -34,13 +46,16 @@ export class ForumListaComponent {
   private readonly rota = inject(ActivatedRoute).snapshot;
 
   protected readonly cursoId = this.rota.paramMap.get('id') ?? '';
-  protected readonly area: 'aluno' | 'professor' = this.rota.data['area'] ?? 'aluno';
-  /** O botão "voltar" leva ao catálogo (aluno) ou à tela de status do curso (professor). */
-  protected readonly voltarPara = this.area === 'professor' ? ['/professor/cursos', this.cursoId] : ['/aluno/catalogo'];
+  protected readonly area: AreaForum = this.rota.data['area'] ?? 'aluno';
+  /** O botão "voltar" leva à página do curso (aluno), ao status do curso (professor) ou à lista de fóruns (admin). */
+  protected readonly voltarPara = rotaVoltar(this.area, this.cursoId);
+  protected readonly rotuloVoltar = ROTULO_VOLTAR[this.area];
   protected readonly baseTopico = [`/${this.area}/cursos`, this.cursoId, 'forum'];
 
   protected readonly carregando = signal(true);
   protected readonly erro = signal(false);
+  /** O servidor recusou o acesso (aluno não inscrito no curso). */
+  protected readonly semAcesso = signal(false);
   protected readonly topicos = signal<Topico[]>([]);
   protected readonly tituloCurso = signal<string | null>(null);
   protected readonly busca = signal('');
@@ -77,13 +92,15 @@ export class ForumListaComponent {
   protected carregar(): void {
     this.carregando.set(true);
     this.erro.set(false);
+    this.semAcesso.set(false);
     this.forum.listar(this.cursoId).subscribe({
       next: (lista) => {
         this.topicos.set(lista);
         this.carregando.set(false);
       },
-      error: () => {
-        this.erro.set(true);
+      error: (e: unknown) => {
+        this.semAcesso.set(e instanceof HttpErrorResponse && e.status === 403);
+        this.erro.set(!this.semAcesso());
         this.carregando.set(false);
       },
     });
@@ -115,9 +132,13 @@ export class ForumListaComponent {
         this.publicando.set(false);
         void this.router.navigate([...this.baseTopico, topico.id]);
       },
-      error: () => {
+      error: (e: unknown) => {
         this.publicando.set(false);
-        this.erroPublicar.set('Não foi possível publicar a pergunta. Tente novamente em instantes.');
+        this.erroPublicar.set(
+          e instanceof HttpErrorResponse && e.status === 403
+            ? 'Você não tem permissão para publicar neste fórum.'
+            : 'Não foi possível publicar a pergunta. Tente novamente em instantes.',
+        );
       },
     });
   }

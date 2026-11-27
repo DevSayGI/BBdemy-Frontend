@@ -1,4 +1,4 @@
-import { paraCursoSemelhante, similaridadeEntreCursos } from './semelhantes.service';
+import { paraCursoSemelhante, ehMesmoCurso,similaridadeEntreCursos } from './semelhantes.service';
 
 describe('FE-19 · similaridade entre cursos (modo demonstração)', () => {
   const excel = {
@@ -41,5 +41,17 @@ describe('FE-19 · similaridade entre cursos (modo demonstração)', () => {
       similaridade: 87,
       criteriosEmComum: ['TITULO', 'ASSUNTO'],
     });
+  });
+});
+
+describe('FE-19 · cópias do mesmo curso não são "semelhantes"', () => {
+  it('reconhece a cópia da Home e o original do catálogo como o mesmo curso', () => {
+    expect(ehMesmoCurso('p3', 'm8')).toBe(true);
+    expect(ehMesmoCurso('m8', 'p3')).toBe(true);
+    expect(ehMesmoCurso('p1', 'c1')).toBe(true);
+    expect(ehMesmoCurso('m8', 'm8')).toBe(true);
+  });
+  it('cursos diferentes continuam diferentes', () => {
+    expect(ehMesmoCurso('p3', 'm4')).toBe(false);
   });
 });

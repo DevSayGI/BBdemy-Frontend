@@ -80,6 +80,9 @@
                 c.progresso.percentual === 100 ? 'Revisar curso' : 'Continuar de onde parei →'
               }}</a
             >
+            <a class="btn btn-contorno btn-sm" [routerLink]="['/aluno/cursos', c.id, 'forum']"
+              >💬 Fórum do curso</a
+            >
           </article>
         } @empty {
           <div class="card vazio">

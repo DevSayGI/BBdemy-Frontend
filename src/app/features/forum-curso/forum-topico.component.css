@@ -94,3 +94,8 @@
 textarea.input {
   resize: vertical;
 }
+
+.editado {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+}

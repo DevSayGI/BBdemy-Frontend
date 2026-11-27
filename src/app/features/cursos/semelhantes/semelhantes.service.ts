@@ -49,6 +49,30 @@ export function paraCursoSemelhante(curso: CursoSemelhanteDoBack): CursoSemelhan
 }
 
 export const LIMITE_SEMELHANCA_DEMO = 30;
+/** A partir daqui o alerta chama o curso de "possível duplicado". */
+export const LIMITE_DUPLICADO = 90;
+
+/**
+ * Na demonstração, os cursos das Homes (c1, p1…) são cópias dos cursos do catálogo (m1…) com outro id.
+ * Para a comparação, a cópia e o original são o MESMO curso e não podem aparecer como "semelhantes".
+ */
+const ORIGINAL_DA_COPIA: Record<string, string> = {
+  c1: 'm1',
+  c2: 'm2',
+  c3: 'm3',
+  p1: 'm1',
+  p2: 'm7',
+  p3: 'm8',
+};
+
+/** Id do curso original (a cópia da Home e o original do catálogo são o mesmo curso). */
+export function idOriginal(id: string): string {
+  return ORIGINAL_DA_COPIA[id] ?? id;
+}
+
+export function ehMesmoCurso(idA: string, idB: string): boolean {
+  return idOriginal(idA) === idOriginal(idB);
+}
 export const MAXIMO_SEMELHANTES = 5;
 
 const IGNORADAS = new Set([
@@ -113,8 +137,8 @@ export class SemelhantesService {
       if (!curso) return of([]);
       const lista = this.mock
         .paraComparacao()
-        // Os ids c1/p1 são cópias dos cursos do catálogo usadas pelas Homes do mock.
-        .filter((c) => c.id !== cursoId && !/^[cp]\d+$/.test(c.id as string))
+        // Nem o próprio curso, nem a cópia/original dele (ver ORIGINAL_DA_COPIA), nem as demais cópias das Homes.
+        .filter((c) => !ehMesmoCurso(cursoId, c.id as string) && !/^[cp]\d+$/.test(c.id as string))
         .map(
           (c): CursoSemelhante => ({
             id: c.id as string,

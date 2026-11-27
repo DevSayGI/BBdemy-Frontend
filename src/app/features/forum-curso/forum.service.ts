@@ -1,20 +1,26 @@
 // =====================================================================
 // Fórum do curso — acesso aos dados
 // =====================================================================
-// TODO(BE): falta o back-end: não existe nada de fórum (nem tópicos, nem respostas). Tudo é
-// simulado e guardado no navegador (localStorage), separado por curso. Rotas sugeridas:
-//   GET  /cursos/{id}/forum/topicos            POST /cursos/{id}/forum/topicos
-//   GET  /cursos/{id}/forum/topicos/{topico}   DELETE no mesmo caminho
-//   POST /cursos/{id}/forum/topicos/{topico}/respostas   (e DELETE de uma resposta)
-//   PATCH em uma resposta para marcar como oficial; PATCH no tópico para resolver/reabrir
-// Quando elas existirem, a troca acontece só neste arquivo.
+// Com SIMULACAO_GESTAO.forum = true (segue USE_MOCK_API) tudo é simulado e guardado no navegador
+// (localStorage), separado por curso. Com false usa o back-end:
+//   GET  /cursos/{id}/forum/topicos                      lista        POST   mesmo caminho   cria
+//   (um tópico só é aberto a partir da lista)                         PUT    /topicos/{t}    edita
+//   DELETE /cursos/{id}/forum/topicos/{t}                exclui
+//   PUT  /cursos/{id}/forum/topicos/{t}/resolvido        { resolvido }
+//   POST /cursos/{id}/forum/topicos/{t}/respostas        { texto }
+//   PUT/DELETE /cursos/{id}/forum/topicos/{t}/respostas/{r}          edita / exclui
+//   PUT  /cursos/{id}/forum/topicos/{t}/respostas/{r}/oficial        { oficial }
+// As permissões valem no servidor; a tela só esconde o que a pessoa não pode fazer.
 
 import { isPlatformBrowser } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
-import { Observable, defer, delay, map, of, throwError } from 'rxjs';
+import { Observable, defer, delay, map, of, switchMap, throwError } from 'rxjs';
 
+import { API_URL } from '../../core/api.config';
 import { AuthService } from '../../core/auth/auth.service';
+import { SIMULACAO_GESTAO } from '../gestao-cursos/gestao.config';
+import { idOriginal } from '../cursos/semelhantes/semelhantes.service';
 import { NovaPergunta, Resposta, Topico } from './forum.models';
 
 const CHAVE_FORUM = 'bbdemy.forum';
@@ -67,17 +73,29 @@ function exemplos(cursoId: string): Topico[] {
 
 @Injectable({ providedIn: 'root' })
 export class ForumService {
+  private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
   private readonly noNavegador = isPlatformBrowser(inject(PLATFORM_ID));
 
   /** Perguntas do curso, com atividade mais recente primeiro. */
   listar(cursoId: string): Observable<Topico[]> {
+    if (!SIMULACAO_GESTAO.forum) return this.http.get<Topico[]>(this.base(cursoId));
     const atividade = (t: Topico) => t.respostas.at(-1)?.em ?? t.em;
     const lista = [...this.topicos(cursoId)].sort((a, b) => atividade(b).localeCompare(atividade(a)));
     return of(lista).pipe(delay(250));
   }
 
   obter(cursoId: string, topicoId: string): Observable<Topico> {
+    // O back tem a lista do curso, mas não "um tópico só": abre o tópico a partir da lista.
+    if (!SIMULACAO_GESTAO.forum) {
+      return this.http.get<Topico[]>(this.base(cursoId)).pipe(
+        map((lista) => {
+          const topico = lista.find((t) => t.id === topicoId);
+          if (!topico) throw naoEncontrado(`${cursoId}/${topicoId}`);
+          return topico;
+        }),
+      );
+    }
     return defer(() => {
       const topico = this.topicos(cursoId).find((t) => t.id === topicoId);
       if (!topico) return throwError(() => naoEncontrado(`${cursoId}/${topicoId}`));
@@ -86,6 +104,9 @@ export class ForumService {
   }
 
   criar(cursoId: string, dados: NovaPergunta): Observable<Topico> {
+    if (!SIMULACAO_GESTAO.forum) {
+      return this.http.post<Topico>(this.base(cursoId), { titulo: dados.titulo.trim(), texto: dados.texto.trim() });
+    }
     return defer(() => {
       const eu = this.usuarioLogado();
       const topico: Topico = {
@@ -106,6 +127,9 @@ export class ForumService {
   }
 
   responder(cursoId: string, topicoId: string, texto: string): Observable<Topico> {
+    if (!SIMULACAO_GESTAO.forum) {
+      return this.http.post<Topico>(`${this.topico(cursoId, topicoId)}/respostas`, { texto: texto.trim() });
+    }
     return this.alterar(cursoId, topicoId, (t) => {
       const eu = this.usuarioLogado();
       const resposta: Resposta = {
@@ -123,6 +147,11 @@ export class ForumService {
 
   /** Marca a pergunta como resolvida ou a reabre. Quem pode: o autor da pergunta ou o instrutor. */
   alternarResolvido(cursoId: string, topicoId: string): Observable<Topico> {
+    if (!SIMULACAO_GESTAO.forum) {
+      return this.obter(cursoId, topicoId).pipe(
+        switchMap((t) => this.http.put<Topico>(`${this.topico(cursoId, topicoId)}/resolvido`, { resolvido: !t.resolvido })),
+      );
+    }
     return this.alterar(cursoId, topicoId, (t) => {
       this.exigir(this.ehModerador() || t.autorId === this.usuarioLogado().id);
       return { ...t, resolvido: !t.resolvido };
@@ -131,6 +160,14 @@ export class ForumService {
 
   /** Só o instrutor marca uma resposta como oficial (isso também resolve a pergunta). */
   marcarOficial(cursoId: string, topicoId: string, respostaId: string): Observable<Topico> {
+    if (!SIMULACAO_GESTAO.forum) {
+      return this.obter(cursoId, topicoId).pipe(
+        switchMap((t) => {
+          const jaEra = t.respostas.find((r) => r.id === respostaId)?.oficial ?? false;
+          return this.http.put<Topico>(`${this.resposta(cursoId, topicoId, respostaId)}/oficial`, { oficial: !jaEra });
+        }),
+      );
+    }
     return this.alterar(cursoId, topicoId, (t) => {
       this.exigir(this.ehModerador());
       const jaEra = t.respostas.find((r) => r.id === respostaId)?.oficial ?? false;
@@ -140,6 +177,7 @@ export class ForumService {
   }
 
   removerResposta(cursoId: string, topicoId: string, respostaId: string): Observable<Topico> {
+    if (!SIMULACAO_GESTAO.forum) return this.http.delete<Topico>(this.resposta(cursoId, topicoId, respostaId));
     return this.alterar(cursoId, topicoId, (t) => {
       const resposta = t.respostas.find((r) => r.id === respostaId);
       this.exigir(!!resposta && (this.ehModerador() || resposta.autorId === this.usuarioLogado().id));
@@ -148,6 +186,7 @@ export class ForumService {
   }
 
   removerTopico(cursoId: string, topicoId: string): Observable<void> {
+    if (!SIMULACAO_GESTAO.forum) return this.http.delete<void>(this.topico(cursoId, topicoId));
     return defer(() => {
       const topico = this.topicos(cursoId).find((t) => t.id === topicoId);
       this.exigir(!!topico && (this.ehModerador() || topico.autorId === this.usuarioLogado().id));
@@ -156,9 +195,44 @@ export class ForumService {
     });
   }
 
+  /** Edita título e texto da pergunta. Só quem escreveu pode editar. */
+  editarTopico(cursoId: string, topicoId: string, dados: NovaPergunta): Observable<Topico> {
+    const corpo = { titulo: dados.titulo.trim(), texto: dados.texto.trim() };
+    if (!SIMULACAO_GESTAO.forum) return this.http.put<Topico>(this.topico(cursoId, topicoId), corpo);
+    return this.alterar(cursoId, topicoId, (t) => {
+      this.exigir(t.autorId === this.usuarioLogado().id);
+      return { ...t, ...corpo, editadoEm: new Date().toISOString() };
+    });
+  }
+
+  /** Edita o texto de uma resposta. Só quem escreveu pode editar. */
+  editarResposta(cursoId: string, topicoId: string, respostaId: string, texto: string): Observable<Topico> {
+    if (!SIMULACAO_GESTAO.forum) {
+      return this.http.put<Topico>(this.resposta(cursoId, topicoId, respostaId), { texto: texto.trim() });
+    }
+    return this.alterar(cursoId, topicoId, (t) => {
+      const resposta = t.respostas.find((r) => r.id === respostaId);
+      this.exigir(!!resposta && resposta.autorId === this.usuarioLogado().id);
+      return {
+        ...t,
+        respostas: t.respostas.map((r) => (r.id === respostaId ? { ...r, texto: texto.trim(), editadoEm: new Date().toISOString() } : r)),
+      };
+    });
+  }
+
   // ---------------------------------------------------------------
   // Internos
   // ---------------------------------------------------------------
+
+  private base(cursoId: string): string {
+    return `${API_URL}/cursos/${encodeURIComponent(cursoId)}/forum/topicos`;
+  }
+  private topico(cursoId: string, topicoId: string): string {
+    return `${this.base(cursoId)}/${encodeURIComponent(topicoId)}`;
+  }
+  private resposta(cursoId: string, topicoId: string, respostaId: string): string {
+    return `${this.topico(cursoId, topicoId)}/respostas/${encodeURIComponent(respostaId)}`;
+  }
 
   private alterar(cursoId: string, topicoId: string, mudar: (t: Topico) => Topico): Observable<Topico> {
     return this.obter(cursoId, topicoId).pipe(
@@ -196,7 +270,9 @@ export class ForumService {
   }
 
   /** Tópicos de um curso. Na primeira vez que o fórum é aberto, entram as perguntas de exemplo. */
-  private topicos(cursoId: string): Topico[] {
+  private topicos(cursoIdOriginal: string): Topico[] {
+    // Na demonstração, a cópia do curso na Home do professor e o curso do catálogo dividem o mesmo fórum.
+    const cursoId = idOriginal(cursoIdOriginal);
     const tudo = this.lerTudo();
     if (tudo[cursoId]) return tudo[cursoId];
     const inicial = exemplos(cursoId);
@@ -204,8 +280,9 @@ export class ForumService {
     return inicial;
   }
 
-  private gravar(cursoId: string, lista: Topico[]): void {
+  private gravar(cursoIdOriginal: string, lista: Topico[]): void {
     if (!this.noNavegador) return;
+    const cursoId = idOriginal(cursoIdOriginal);
     try {
       localStorage.setItem(CHAVE_FORUM, JSON.stringify({ ...this.lerTudo(), [cursoId]: lista }));
     } catch {

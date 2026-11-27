@@ -1,5 +1,5 @@
 <section class="container pagina">
-  <a class="voltar" [routerLink]="voltarPara">← Voltar</a>
+  <a class="voltar" [routerLink]="voltarPara">{{ rotuloVoltar }}</a>
 
   <header class="cabecalho">
     <div>
@@ -8,9 +8,11 @@
         <p class="curso">{{ tituloCurso() }}</p>
       }
     </div>
-    <button type="button" class="btn btn-primario" [attr.aria-expanded]="formAberto()" (click)="alternarFormulario()">
-      {{ formAberto() ? 'Fechar' : 'Fazer uma pergunta' }}
-    </button>
+    @if (!semAcesso()) {
+      <button type="button" class="btn btn-primario" [attr.aria-expanded]="formAberto()" (click)="alternarFormulario()">
+        {{ formAberto() ? 'Fechar' : 'Fazer uma pergunta' }}
+      </button>
+    }
   </header>
 
   @if (formAberto()) {
@@ -58,6 +60,14 @@
 
   @if (carregando()) {
     <p class="vazio" role="status">Carregando perguntas…</p>
+  } @else if (semAcesso()) {
+    <div class="card vazio">
+      <h2>O fórum é exclusivo de quem está inscrito</h2>
+      <p>Inscreva-se no curso para ver as discussões e participar.</p>
+      @if (area === 'aluno') {
+        <a class="btn btn-primario" [routerLink]="voltarPara">Ir para o curso</a>
+      }
+    </div>
   } @else if (erro()) {
     <div class="alerta alerta-erro erro" role="alert">
       <span>Não foi possível carregar o fórum agora.</span>
