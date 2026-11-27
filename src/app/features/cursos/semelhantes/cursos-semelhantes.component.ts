@@ -48,7 +48,7 @@ const CLASSE_STATUS: Record<string, string> = {
             </h2>
             <p class="intro">
               @if (modo() === 'curador') {
-                A busca encontrou strong>outros cursos</strong> da plataforma parecidos com este (o próprio
+                A busca encontrou <strong>outros cursos</strong> da plataforma parecidos com este (o próprio
                 curso não entra na lista). Confira se há conteúdo repetido antes de decidir.
               } @else {
                 A busca encontrou <strong>outros cursos</strong> da plataforma parecidos com o seu (o próprio
