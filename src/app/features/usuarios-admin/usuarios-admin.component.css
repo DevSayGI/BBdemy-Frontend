@@ -1,0 +1,121 @@
+.voltar {
+  display: inline-block;
+  margin-bottom: 20px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.voltar:hover {
+  text-decoration: underline;
+}
+.cabecalho {
+  margin-bottom: 20px;
+}
+.cabecalho h1,
+.cadastro h2,
+.secao h2 {
+  color: var(--cor-azul);
+}
+.cabecalho h1 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+.cabecalho p,
+.secao-cabecalho p {
+  color: var(--cor-texto-2);
+  margin-top: 4px;
+}
+.nota-status {
+  color: var(--cor-texto-2);
+  font-size: 0.875rem;
+  margin-top: 10px;
+}
+.cadastro {
+  display: grid;
+  gap: 16px;
+}
+.cadastro h2,
+.secao h2 {
+  font-size: 1.25rem;
+}
+.cadastro form {
+  display: grid;
+  gap: 16px;
+}
+.campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.campo label {
+  font-weight: 600;
+}
+.campo label span {
+  color: var(--cor-texto-2);
+  font-weight: 400;
+}
+.secao {
+  margin-top: 28px;
+}
+.secao-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.busca {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.busca label {
+  font-weight: 600;
+}
+.tabela-wrap {
+  overflow-x: auto;
+  padding: 8px 20px;
+}
+.edicao-perfil {
+  min-width: 150px;
+}
+.acoes-perfil {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+th,
+td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--cor-borda);
+  white-space: nowrap;
+}
+th {
+  color: var(--cor-texto-2);
+  font-size: 0.875rem;
+}
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+.erro-lista {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .campos {
+    grid-template-columns: 1fr;
+  }
+  .secao-cabecalho {
+    align-items: flex-start;
+  }
+  .erro-lista {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

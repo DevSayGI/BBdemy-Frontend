@@ -51,7 +51,7 @@ Em `GET /cursos/:id`, as aulas aceitam os campos opcionais `modulo` e `resumo` (
 ## FE-17, FE-18 e FE-19 (back-end já implementado)
 
 - `POST /alunos/me/recomendacoes/:cursoId/feedback` com `{ util: true|false, origem }`. Votar de novo troca o voto. `GET /alunos/me/recomendacoes` devolve `origem` (`IA` | `FALLBACK`) e `util` (voto do usuário ou `null`).
-- `GET /cursos/:id/semelhantes` (PROFESSOR dono do curso ou ADMIN) devolve `[{ id, titulo, categoria, instrutor, status, similaridade (0-100), origem }]`. O alerta (`features/cursos/semelhantes`) aparece no formulário do curso, no status do curso (instrutor) e na revisão (curador).
+- A busca de semelhantes para instrutores lê `GET /cursos/:id` e envia `POST /cursos/semelhantes` com `{ cursoId, titulo, descricao, categoria }`. Na revisão administrativa, usa a rota dedicada `GET /cursos/:id/semelhantes`, restrita a ADMIN. O backend devolve `[{ id, titulo, categoria, status, autorId, instrutor, similaridade (0-1), criteriosEmComum }]`; o frontend converte `similaridade` para percentual e exibe somente o nome do instrutor e os critérios. O alerta (`features/cursos/semelhantes`) aparece no formulário, no status do curso e na revisão.
 
 ### Demonstrar o fallback com `USE_MOCK_API = true`
 

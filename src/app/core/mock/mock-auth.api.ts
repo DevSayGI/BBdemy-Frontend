@@ -1,8 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { Observable, delay, of, throwError, timer, switchMap } from 'rxjs';
 
-import { LoginRequest, LoginResponse, Usuario } from '../auth/auth.models';
+import { LoginRequest, LoginResponse, Perfil, Usuario } from '../auth/auth.models';
+import { CHAVE_USUARIOS_ADMIN_MOCK } from './mock-usuarios-admin.storage';
 
 /**
  * API de autenticação SIMULADA — usada enquanto USE_MOCK_API = true.
@@ -41,9 +43,14 @@ function base64Url(obj: object): string {
 
 @Injectable({ providedIn: 'root' })
 export class MockAuthApi {
+  private readonly noNavegador = isPlatformBrowser(inject(PLATFORM_ID));
+
   login({ login, senha }: LoginRequest): Observable<LoginResponse> {
     const chave = login.trim().toLowerCase();
-    const usuario = USUARIOS.find((u) => u.email === chave || u.matricula?.toLowerCase() === chave);
+    const usuarioBase = USUARIOS.find((u) => u.email === chave || u.matricula?.toLowerCase() === chave);
+    const usuario = usuarioBase
+      ? { ...usuarioBase, perfil: this.perfilSalvo(usuarioBase.id) ?? usuarioBase.perfil }
+      : undefined;
 
     if (!usuario || senha !== SENHA_DEMO) {
       return timer(600).pipe(
@@ -66,5 +73,29 @@ export class MockAuthApi {
     ].join('.');
 
     return of({ token, usuario }).pipe(delay(600));
+  }
+
+  private perfilSalvo(id: string): Perfil | null {
+    if (!this.noNavegador) return null;
+    try {
+      const bruto = localStorage.getItem(CHAVE_USUARIOS_ADMIN_MOCK);
+      if (!bruto) return null;
+      const salvos: unknown = JSON.parse(bruto);
+      if (!Array.isArray(salvos)) return null;
+      const usuario = salvos.find(
+        (item): item is { id: string; perfil: unknown } =>
+          typeof item === 'object' &&
+          item !== null &&
+          'id' in item &&
+          item.id === id &&
+          'perfil' in item,
+      );
+      if (!usuario) return null;
+      return usuario.perfil === 'ALUNO' || usuario.perfil === 'PROFESSOR' || usuario.perfil === 'ADMIN'
+        ? usuario.perfil
+        : null;
+    } catch {
+      return null;
+    }
   }
 }

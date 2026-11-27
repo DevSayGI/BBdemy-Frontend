@@ -1,12 +1,12 @@
 // =====================================================================
 // FE-19 · Cursos semelhantes — acesso aos dados
 // =====================================================================
-// Back-end: GET /cursos/:id/semelhantes (instrutor do curso ou curadoria).
+// Back-end: GET /cursos/:id para ler os dados e POST /cursos/semelhantes para comparar.
 // Com USE_MOCK_API = true a comparação é feita aqui, pelas palavras dos cursos simulados.
 
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, defer, delay, of } from 'rxjs';
+import { Observable, defer, delay, map, of, switchMap } from 'rxjs';
 
 import { API_URL, USE_MOCK_API } from '../../../core/api.config';
 import { MockCursosStore } from '../curso.mock';
@@ -16,13 +16,36 @@ export interface CursoSemelhante {
   id: string;
   titulo: string;
   categoria: string;
-  instrutor: string;
+  instrutor: string | null;
   /** RASCUNHO | EM_REVISAO | PUBLICADO | REJEITADO. */
   status: string;
   /** 0 a 100. */
   similaridade: number;
-  /** "IA" (embeddings) ou "TEXTO" (comparação de palavras). */
-  origem?: string;
+  criteriosEmComum: string[];
+}
+
+interface CursoSemelhanteDoBack {
+  id: string;
+  titulo: string;
+  categoria: string | null;
+  status: string;
+  autorId: string | null;
+  instrutor: string | null;
+  /** O backend retorna um valor entre 0 e 1. */
+  similaridade: number;
+  criteriosEmComum: string[];
+}
+
+export function paraCursoSemelhante(curso: CursoSemelhanteDoBack): CursoSemelhante {
+  return {
+    id: curso.id,
+    titulo: curso.titulo,
+    categoria: curso.categoria ?? 'Sem categoria',
+    instrutor: curso.instrutor,
+    status: curso.status,
+    similaridade: Math.round(curso.similaridade * 100),
+    criteriosEmComum: curso.criteriosEmComum ?? [],
+  };
 }
 
 export const LIMITE_SEMELHANCA_DEMO = 30;
@@ -85,10 +108,28 @@ export class SemelhantesService {
   private readonly http = inject(HttpClient);
   private readonly mock = inject(MockCursosStore);
 
-  listar(cursoId: string): Observable<CursoSemelhante[]> {
+  listar(cursoId: string, modo: 'instrutor' | 'curador' = 'instrutor'): Observable<CursoSemelhante[]> {
     if (!USE_MOCK_API) {
-      return this.http.get<CursoSemelhante[]>(
-        `${API_URL}/cursos/${encodeURIComponent(cursoId)}/semelhantes`,
+      if (modo === 'curador') {
+        return this.http
+          .get<CursoSemelhanteDoBack[]>(
+            `${API_URL}/cursos/${encodeURIComponent(cursoId)}/semelhantes`,
+          )
+          .pipe(map((lista) => lista.map(paraCursoSemelhante)));
+      }
+
+      const urlCurso = `${API_URL}/cursos/${encodeURIComponent(cursoId)}`;
+      return this.http.get<CursoDetalheApi>(urlCurso).pipe(
+        switchMap((curso) =>
+          this.http
+            .post<CursoSemelhanteDoBack[]>(`${API_URL}/cursos/semelhantes`, {
+              cursoId,
+              titulo: curso.titulo,
+              descricao: curso.descricao,
+              categoria: curso.categoria,
+            })
+            .pipe(map((lista) => lista.map(paraCursoSemelhante))),
+        ),
       );
     }
     return defer(() => {
@@ -103,10 +144,10 @@ export class SemelhantesService {
             id: c.id as string,
             titulo: c.titulo || 'Curso sem título',
             categoria: c.categoria || 'Sem categoria',
-            instrutor: c.instrutor ?? '',
+            instrutor: c.instrutor ?? null,
             status: c.status ?? 'PUBLICADO',
             similaridade: similaridadeEntreCursos(curso, c),
-            origem: 'TEXTO',
+            criteriosEmComum: [],
           }),
         )
         .filter((c) => c.similaridade >= LIMITE_SEMELHANCA_DEMO)

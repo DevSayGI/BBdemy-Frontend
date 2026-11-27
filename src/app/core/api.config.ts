@@ -1,8 +1,7 @@
 /**
  * Configuração de integração com o backend.
  *
- * USE_MOCK_API = true  -> login e dados das Homes vêm de dados simulados
- *                         (útil enquanto o endpoint de autenticação do BE não está pronto).
+ * USE_MOCK_API = true  -> login, Homes e gestão de usuários usam dados simulados.
  * USE_MOCK_API = false -> chamadas reais para API_URL.
  */
 export const API_URL = 'http://localhost:8080';
