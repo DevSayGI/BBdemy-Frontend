@@ -5,6 +5,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { startWith } from 'rxjs';
 
+import { USE_MOCK_API } from '../../core/api.config';
 import { Perfil } from '../../core/auth/auth.models';
 import { UsuarioAdministracao, UsuariosAdminService } from './usuarios-admin.service';
 
@@ -39,6 +40,7 @@ export class UsuariosAdminComponent {
   protected readonly usuarioEditando = signal<string | null>(null);
   protected readonly salvandoPerfil = signal(false);
   protected readonly erroPerfil = signal<string | null>(null);
+  protected readonly modoDemonstracao = USE_MOCK_API;
   protected readonly busca = this.formulario.control(this.rota.snapshot.queryParamMap.get('q') ?? '');
   protected readonly perfilEdicao = this.formulario.control<Perfil>('ALUNO');
   private readonly termoBusca = toSignal(

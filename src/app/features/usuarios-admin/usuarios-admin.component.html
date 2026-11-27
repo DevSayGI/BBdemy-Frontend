@@ -4,10 +4,17 @@
   <header class="cabecalho">
     <h1>Gestão de usuários</h1>
     <p>Consulte os usuários cadastrados e inclua novos acessos.</p>
-    <p class="nota-status">
-      Esta lista mostra todos os usuários cadastrados. Alterações de perfil afetam novas autenticações;
-      tokens atuais podem permanecer válidos por até 2 horas.
-    </p>
+    @if (modoDemonstracao) {
+      <p class="nota-status">
+        Modo demonstração: os dados ficam neste navegador. Alterações de perfil nas contas demo valem no próximo login;
+        somente as contas demo pré-configuradas podem autenticar.
+      </p>
+    } @else {
+      <p class="nota-status">
+        Esta lista mostra todos os usuários cadastrados. Alterações de perfil afetam novas autenticações;
+        tokens atuais podem permanecer válidos por até 2 horas.
+      </p>
+    }
   </header>
 
   @if (mensagem()) {
