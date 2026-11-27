@@ -41,6 +41,17 @@ export class HomeDataService {
       : this.http.get<CursoDoProfessor[]>(`${API_URL}/instrutores/me/cursos`);
   }
 
+  /**
+   * FE-20: saldo de pontos do usuário logado.
+   * Back-end: GET /usuario/me  ->  { id, nome, email, matricula, perfil, pontos }
+   */
+  saldoPontos(): Observable<number> {
+    if (USE_MOCK_API) return simular(MOCK_PONTOS);
+    return this.http
+      .get<{ pontos?: number | null }>(`${API_URL}/usuario/me`)
+      .pipe(map((usuario) => (Number.isFinite(usuario?.pontos) ? Number(usuario.pontos) : 0)));
+  }
+
   resumoAdmin(): Observable<ResumoAdmin> {
     return USE_MOCK_API
       ? simular({ cursosAtivos: 142, usuariosAtivos: 8450, cursosPendentes: MOCK_PENDENTES.length })
@@ -57,6 +68,9 @@ export class HomeDataService {
 function simular<T>(dados: T): Observable<T> {
   return of(dados).pipe(delay(300));
 }
+
+/** Saldo de pontos do professor de demonstração. */
+const MOCK_PONTOS = 1250;
 
 const MOCK_PENDENTES: CursoPendente[] = [
   {

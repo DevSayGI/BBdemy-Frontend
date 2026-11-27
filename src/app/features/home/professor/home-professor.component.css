@@ -54,3 +54,44 @@
     margin-left: 0;
   }
 }
+
+/* FE-20 · saldo de pontos */
+.pontos {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 32px;
+}
+.pontos-icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--cor-amarelo);
+  color: var(--cor-azul-profundo);
+  font-size: 1.6rem;
+}
+.pontos-conteudo h2 {
+  font-size: 1rem;
+  color: var(--cor-texto-2);
+  margin: 0 0 4px;
+}
+.pontos-saldo {
+  margin: 0;
+  color: var(--cor-texto-2);
+}
+.pontos-saldo strong {
+  font-size: 2rem;
+  color: var(--cor-azul);
+}
+.pontos-aviso {
+  margin: 4px 0 0;
+  font-size: 0.9375rem;
+  color: var(--cor-texto-2);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}

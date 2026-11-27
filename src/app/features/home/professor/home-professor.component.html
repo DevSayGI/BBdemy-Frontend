@@ -8,6 +8,34 @@
     <a class="btn btn-ciano novo" routerLink="/professor/cursos/novo">+ Criar novo curso</a>
   </div>
 
+  <section class="card pontos" aria-labelledby="titulo-pontos">
+    <span class="pontos-icone" aria-hidden="true">★</span>
+    <div class="pontos-conteudo">
+      <h2 id="titulo-pontos">Meus pontos</h2>
+      @switch (pontosEstado()) {
+        @case ('carregando') {
+          <p class="pontos-aviso" role="status">Carregando seu saldo…</p>
+        }
+        @case ('erro') {
+          <p class="pontos-aviso" role="alert">
+            Não foi possível carregar seus pontos agora.
+            <button type="button" class="btn btn-contorno btn-sm" (click)="carregarPontos()">
+              Tentar novamente
+            </button>
+          </p>
+        }
+        @default {
+          <p class="pontos-saldo" aria-live="polite">
+            <strong>{{ pontos() | number }}</strong> {{ pontos() === 1 ? 'ponto' : 'pontos' }}
+          </p>
+          @if (pontos() === 0) {
+            <p class="pontos-aviso">Você ainda não acumulou pontos. Publique cursos para começar a pontuar.</p>
+          }
+        }
+      }
+    </div>
+  </section>
+
   @let e = estado();
   @if (e.carregando) {
     <p class="vazio">Carregando seus cursos…</p>

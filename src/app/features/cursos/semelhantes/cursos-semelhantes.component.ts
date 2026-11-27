@@ -1,7 +1,7 @@
 import { Component, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
 import { Subscription } from 'rxjs';
 
-import { CursoSemelhante, SemelhantesService } from './semelhantes.service';
+import { CursoSemelhante, LIMITE_DUPLICADO, SemelhantesService } from './semelhantes.service';
 
 type Estado = 'carregando' | 'pronto' | 'erro';
 
@@ -48,10 +48,12 @@ const CLASSE_STATUS: Record<string, string> = {
             </h2>
             <p class="intro">
               @if (modo() === 'curador') {
-                A IA encontrou cursos parecidos com este. Confira se há conteúdo repetido antes de decidir.
+                A IA encontrou <strong>outros cursos</strong> da plataforma parecidos com este (o próprio
+                curso não entra na lista). Confira se há conteúdo repetido antes de decidir.
               } @else {
-                A IA encontrou cursos parecidos com o seu. Confira se o seu conteúdo traz algo novo
-                antes de enviar para a curadoria.
+                A IA encontrou <strong>outros cursos</strong> da plataforma parecidos com o seu (o próprio
+                curso não entra na lista). Confira se o seu conteúdo traz algo novo antes de enviar para
+                a curadoria.
               }
             </p>
             <ul class="lista">
@@ -59,6 +61,9 @@ const CLASSE_STATUS: Record<string, string> = {
                 <li class="item">
                   <div class="info">
                     <strong>{{ c.titulo }}</strong>
+                    @if (c.similaridade >= limiteDuplicado) {
+                      <span class="duplicado">Possível duplicado — outro curso, de outro cadastro</span>
+                    }
                     <span class="meta">{{ c.categoria }} · Instrutor: {{ c.instrutor || '—' }}</span>
                   </div>
                   <span class="chip {{ classe(c.status) }}">{{ rotulo(c.status) }}</span>
@@ -133,6 +138,11 @@ const CLASSE_STATUS: Record<string, string> = {
       font-size: 0.875rem;
       color: var(--cor-texto-2);
     }
+    .duplicado {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--cor-erro);
+    }
     .semelhanca {
       display: grid;
       gap: 4px;
@@ -176,6 +186,7 @@ export class CursosSemelhantesComponent {
 
   protected readonly estado = signal<Estado>('carregando');
   protected readonly itens = signal<CursoSemelhante[]>([]);
+  protected readonly limiteDuplicado = LIMITE_DUPLICADO;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.pedido?.unsubscribe());
