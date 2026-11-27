@@ -82,11 +82,13 @@ export const routes: Routes = [
           {
             path: 'cursos/:id/forum/:topicoId',
             title: 'Tópico do fórum | BBdemy',
+            data: { area: 'aluno' },
             loadComponent: forumTopico,
           },
           {
             path: 'cursos/:id/forum',
             title: 'Fórum do curso | BBdemy',
+            data: { area: 'aluno' },
             loadComponent: forumLista,
           },
           {
@@ -147,11 +149,13 @@ export const routes: Routes = [
           {
             path: 'cursos/:id/forum/:topicoId',
             title: 'Tópico do fórum | BBdemy',
+            data: { area: 'professor' },
             loadComponent: forumTopico,
           },
           {
             path: 'cursos/:id/forum',
             title: 'Fórum do curso | BBdemy',
+            data: { area: 'professor' },
             loadComponent: forumLista,
           },
           {
@@ -192,6 +196,26 @@ export const routes: Routes = [
             title: 'Revisar curso | BBdemy',
             data: { titulo: 'Revisão de curso' },
             loadComponent: revisaoCurso,
+          },
+          {
+            path: 'foruns',
+            title: 'Fóruns dos cursos | BBdemy',
+            loadComponent: () =>
+              import('./features/forum-curso/foruns-cursos.component').then(
+                (m) => m.ForunsCursosComponent,
+              ),
+          },
+          {
+            path: 'cursos/:id/forum/:topicoId',
+            title: 'Tópico do fórum | BBdemy',
+            data: { area: 'admin' },
+            loadComponent: forumTopico,
+          },
+          {
+            path: 'cursos/:id/forum',
+            title: 'Fórum do curso | BBdemy',
+            data: { area: 'admin' },
+            loadComponent: forumLista,
           },
           {
             path: 'usuarios',

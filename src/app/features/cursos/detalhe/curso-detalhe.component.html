@@ -62,6 +62,16 @@
                 Não foi possível iniciar o curso agora. Tente novamente em instantes.
               </div>
             }
+
+            @if (c.iniciado) {
+              <a class="btn btn-contorno" [routerLink]="['/aluno/cursos', c.id, 'forum']"
+                >💬 Fórum do curso</a
+              >
+            } @else if (c.aulas.length > 0) {
+              <p class="alerta alerta-info">
+                💬 O fórum do curso fica disponível para você depois que iniciar o curso.
+              </p>
+            }
           </div>
         </header>
 

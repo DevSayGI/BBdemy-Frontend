@@ -10,6 +10,8 @@ export interface Resposta {
   em: string;
   /** Resposta oficial do instrutor (marca a pergunta como resolvida). */
   oficial: boolean;
+  /** Preenchido quando o autor edita a resposta (ISO). */
+  editadoEm?: string | null;
 }
 
 export interface Topico {
@@ -23,6 +25,8 @@ export interface Topico {
   em: string;
   resolvido: boolean;
   respostas: Resposta[];
+  /** Preenchido quando o autor edita a pergunta (ISO). */
+  editadoEm?: string | null;
 }
 
 export interface NovaPergunta {

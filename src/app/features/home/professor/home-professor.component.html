@@ -97,6 +97,11 @@
         <a class="btn btn-contorno btn-sm" [routerLink]="['/professor/cursos', curso.id]">
           {{ curso.status === 'PUBLICADO' ? 'Ver informações' : 'Acompanhar status' }}
         </a>
+        @if (curso.status === 'PUBLICADO') {
+          <a class="btn btn-contorno btn-sm" [routerLink]="['/professor/cursos', curso.id, 'forum']"
+            >💬 Fórum do curso</a
+          >
+        }
       </div>
     </div>
   </article>

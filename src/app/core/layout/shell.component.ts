@@ -24,6 +24,7 @@ const MENU: Record<Perfil, ItemMenu[]> = {
   ADMIN: [
     { rotulo: 'Visão Geral', rota: '/admin', exato: true },
     { rotulo: 'Moderação', rota: '/admin/moderacao' },
+    { rotulo: 'Fóruns', rota: '/admin/foruns' },
     { rotulo: 'Usuários', rota: '/admin/usuarios' },
   ],
 };

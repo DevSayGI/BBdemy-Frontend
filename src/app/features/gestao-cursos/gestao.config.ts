@@ -11,12 +11,12 @@ export interface SimulacaoGestao {
   cursos: boolean;
   /** Edição, envio para revisão, fila e decisões da curadoria. */
   revisao: boolean;
-  /** Fórum do curso. TODO(BE): falta o back-end: não existe nada de fórum. */
+  /** Fórum do curso. Segue a chave geral USE_MOCK_API (o back tem os endpoints do fórum). */
   forum: boolean;
 }
 
 export const SIMULACAO_GESTAO: SimulacaoGestao = {
   cursos: USE_MOCK_API,
   revisao: USE_MOCK_API,
-  forum: true,
+  forum: USE_MOCK_API,
 };

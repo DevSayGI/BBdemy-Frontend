@@ -42,8 +42,13 @@ const ORIGINAL_DA_COPIA: Record<string, string> = {
   p3: 'm8',
 };
 
+/** Id do curso original (a cópia da Home e o original do catálogo são o mesmo curso). */
+export function idOriginal(id: string): string {
+  return ORIGINAL_DA_COPIA[id] ?? id;
+}
+
 export function ehMesmoCurso(idA: string, idB: string): boolean {
-  return (ORIGINAL_DA_COPIA[idA] ?? idA) === (ORIGINAL_DA_COPIA[idB] ?? idB);
+  return idOriginal(idA) === idOriginal(idB);
 }
 export const MAXIMO_SEMELHANTES = 5;
 

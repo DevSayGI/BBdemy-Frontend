@@ -1,3 +1,4 @@
+import { provideHttpClient } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
@@ -15,7 +16,7 @@ describe('ForumService', () => {
   beforeEach(() => {
     localStorage.clear();
     usuario.set(aluno);
-    TestBed.configureTestingModule({ providers: [{ provide: AuthService, useValue: { usuario } }] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), { provide: AuthService, useValue: { usuario } }] });
     forum = TestBed.inject(ForumService);
   });
 

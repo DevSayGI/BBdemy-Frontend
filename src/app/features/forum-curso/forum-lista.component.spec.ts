@@ -69,8 +69,8 @@ describe('ForumListaComponent (FE-12A)', () => {
     expect(prof.el.querySelector('a.voltar')?.getAttribute('href')).toBe('/professor/cursos/c1');
   });
 
-  it('o botão voltar do aluno leva ao catálogo', () => {
-    expect(montar('aluno').el.querySelector('a.voltar')?.getAttribute('href')).toBe('/aluno/catalogo');
+  it('o botão voltar do aluno leva ao curso', () => {
+    expect(montar('aluno').el.querySelector('a.voltar')?.getAttribute('href')).toBe('/aluno/cursos/c1');
   });
 
   it('a busca ignora acentos e maiúsculas', () => {

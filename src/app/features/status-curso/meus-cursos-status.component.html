@@ -36,6 +36,9 @@
           <div class="acoes">
             <a class="btn btn-primario btn-sm" [routerLink]="['/professor/cursos', curso.id]">Acompanhar status</a>
             <a class="btn btn-contorno btn-sm" [routerLink]="['/professor/cursos', curso.id, 'editar']">Editar</a>
+            @if (curso.status === 'PUBLICADO') {
+              <a class="btn btn-contorno btn-sm" [routerLink]="['/professor/cursos', curso.id, 'forum']">💬 Fórum do curso</a>
+            }
           </div>
         </li>
       } @empty {

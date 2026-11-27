@@ -158,10 +158,14 @@ describe('MeusCursosStatusComponent (FE-12)', () => {
     expect(cards[0].textContent).toContain('02/10/2026');
   });
 
-  it('cada curso tem links para acompanhar e editar', () => {
+  it('cada curso tem links para acompanhar, editar e acessar o fórum', () => {
     const { el } = montar();
     const links = Array.from(el.querySelectorAll('li.card:first-child a')).map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['/professor/cursos/a', '/professor/cursos/a/editar']);
+    expect(links).toEqual([
+      '/professor/cursos/a',
+      '/professor/cursos/a/editar',
+      '/professor/cursos/a/forum',
+    ]);
   });
 
   it('sem cursos, mostra mensagem; com erro, mostra tentar novamente', () => {
