@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -39,6 +39,25 @@ export class HomeProfessorComponent {
     ),
     { requireSync: true },
   );
+
+  /** FE-20: saldo de pontos acumulados. */
+  protected readonly pontos = signal(0);
+  protected readonly pontosEstado = signal<'carregando' | 'pronto' | 'erro'>('carregando');
+
+  constructor() {
+    this.carregarPontos();
+  }
+
+  protected carregarPontos(): void {
+    this.pontosEstado.set('carregando');
+    this.dados.saldoPontos().subscribe({
+      next: (saldo) => {
+        this.pontos.set(saldo);
+        this.pontosEstado.set('pronto');
+      },
+      error: () => this.pontosEstado.set('erro'),
+    });
+  }
 
   protected readonly publicados = computed(() => this.filtrar('PUBLICADO'));
   protected readonly emAndamento = computed(() =>
