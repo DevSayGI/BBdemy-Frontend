@@ -109,7 +109,7 @@ export const routes: Routes = [
             path: 'perfil',
             title: 'Meu perfil | BBdemy',
             loadComponent: () =>
-              import('./components/perfil/perfil.component').then((m) => m.PerfilComponent),
+              import('./features/perfil/perfil.component').then((m) => m.PerfilComponent),
           },
         ],
       },
@@ -163,9 +163,9 @@ export const routes: Routes = [
           },
           {
             path: 'perfil',
-            title: 'Perfil | BBdemy',
+            title: 'Meu Perfil | BBdemy',
             loadComponent: () =>
-              import('./components/perfil/perfil.component').then((m) => m.PerfilComponent),
+              import('./features/perfil/perfil.component').then((m) => m.PerfilComponent),
           },
         ],
       },
@@ -225,9 +225,9 @@ export const routes: Routes = [
           },
           {
             path: 'perfil',
-            title: 'Perfil | BBdemy',
+            title: 'Meu Perfil | BBdemy',
             loadComponent: () =>
-              import('./components/perfil/perfil.component').then((m) => m.PerfilComponent),
+              import('./features/perfil/perfil.component').then((m) => m.PerfilComponent),
           },
         ],
       },

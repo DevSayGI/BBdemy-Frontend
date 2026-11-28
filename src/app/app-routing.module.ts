@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { PerfilComponent } from './components/perfil/perfil.component';
+import { PerfilComponent } from './features/perfil/perfil.component';
 import { LoginComponent } from './components/login/login.component';
 import { AuthGuard } from './auth-guard';
 
