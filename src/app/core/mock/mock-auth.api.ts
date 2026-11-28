@@ -17,13 +17,27 @@ const SENHA_DEMO = 'bbdemy123';
 const DURACAO_TOKEN_SEG = 60 * 60; // 1 hora
 
 const USUARIOS: Usuario[] = [
-  { id: '1', nome: 'Luan Souza', email: 'aluno@bbdemy.com', matricula: 'F100001', perfil: 'ALUNO' },
+  {
+    id: '1',
+    nome: 'Luan Souza',
+    email: 'aluno@bbdemy.com',
+    matricula: 'F100001',
+    perfil: 'ALUNO',
+    pontos: 0,
+    area: 'Tecnologia',
+    interesses: ['Python', 'Análise de dados'],
+    categoriasFavoritas: ['Tecnologia', 'Dados'],
+  },
   {
     id: '2',
     nome: 'Carla Lima',
     email: 'professor@bbdemy.com',
     matricula: 'F100002',
     perfil: 'PROFESSOR',
+    pontos: 1250,
+    area: 'Educação',
+    interesses: ['Aprendizagem', 'Design instrucional'],
+    categoriasFavoritas: ['Gestão', 'Tecnologia'],
   },
   {
     id: '3',
@@ -31,6 +45,10 @@ const USUARIOS: Usuario[] = [
     email: 'admin@bbdemy.com',
     matricula: 'F100003',
     perfil: 'ADMIN',
+    pontos: 0,
+    area: 'Gestão',
+    interesses: ['Liderança'],
+    categoriasFavoritas: ['Gestão'],
   },
 ];
 

@@ -6,6 +6,10 @@ export interface Usuario {
   email: string;
   matricula?: string;
   perfil: Perfil;
+  pontos?: number;
+  area?: string | null;
+  interesses?: string[];
+  categoriasFavoritas?: string[];
 }
 
 export interface LoginRequest {

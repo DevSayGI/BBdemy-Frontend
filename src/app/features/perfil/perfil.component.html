@@ -1,0 +1,161 @@
+<section class="container pagina" aria-labelledby="titulo-perfil">
+  <header class="saudacao">
+    <span class="avatar" aria-hidden="true">{{ inicial() }}</span>
+    <div>
+      <h1 id="titulo-perfil">Meu perfil</h1>
+      <p>Gerencie seus dados e personalize suas recomendações.</p>
+    </div>
+  </header>
+
+  @if (carregando()) {
+    <p class="card estado" role="status">Carregando seu perfil…</p>
+  } @else if (erroCarregamento()) {
+    <div class="alerta alerta-erro estado" role="alert">
+      <span>Não foi possível carregar seu perfil agora.</span>
+      <button type="button" class="btn btn-contorno btn-sm" (click)="carregarPerfil()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (perfil(); as usuario) {
+    <section class="card pontos" aria-labelledby="titulo-pontos">
+      <span class="pontos-icone" aria-hidden="true">★</span>
+      <div class="pontos-conteudo">
+        <h2 id="titulo-pontos">Meus pontos</h2>
+        @if (usuario.perfil === 'ALUNO') {
+          <p class="alerta alerta-info pontos-aviso" role="status">
+            Os pontos são exclusivos para professores. Para se tornar professor e começar a pontuar,
+            solicite a um administrador que altere seu perfil.
+          </p>
+        } @else {
+          <p class="pontos-saldo">
+            <strong>{{ usuario.pontos | number }}</strong>
+            {{ usuario.pontos === 1 ? 'ponto' : 'pontos' }}
+          </p>
+        }
+      </div>
+    </section>
+
+    <form class="card formulario" [formGroup]="perfilForm" (ngSubmit)="salvar()">
+      <header class="cabecalho-formulario">
+        <h2>Dados pessoais</h2>
+        <p>Atualize suas informações e interesses de aprendizagem.</p>
+      </header>
+
+      @if (mensagem(); as feedback) {
+        <div
+          class="alerta"
+          [class.alerta-sucesso]="feedback.tipo === 'sucesso'"
+          [class.alerta-erro]="feedback.tipo === 'erro'"
+          [attr.role]="feedback.tipo === 'erro' ? 'alert' : 'status'"
+        >
+          {{ feedback.texto }}
+        </div>
+      }
+
+      <div class="campos">
+        <div class="campo">
+          <label for="nome">Nome</label>
+          <input
+            id="nome"
+            class="input"
+            [class.invalido]="perfilForm.controls.nome.invalid && perfilForm.controls.nome.touched"
+            formControlName="nome"
+            autocomplete="name"
+            required
+          />
+          @if (perfilForm.controls.nome.invalid && perfilForm.controls.nome.touched) {
+            <small class="erro-campo">Informe seu nome.</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="email">E-mail</label>
+          <input id="email" class="input" formControlName="email" autocomplete="email" />
+          <small class="texto-apoio">O e-mail não pode ser alterado.</small>
+        </div>
+
+        <div class="campo campo-area">
+          <label for="area">Área de atuação ou estudo</label>
+          <input
+            id="area"
+            class="input"
+            formControlName="area"
+            placeholder="Ex.: Tecnologia, educação, negócios"
+          />
+          <small class="texto-apoio">Ajuda a tornar suas recomendações mais relevantes.</small>
+        </div>
+      </div>
+
+      <section class="preferencias" aria-labelledby="titulo-preferencias">
+        <header class="cabecalho-formulario">
+          <h2 id="titulo-preferencias">Preferências de recomendação</h2>
+          <p>Conte o que você gosta para receber sugestões mais alinhadas aos seus objetivos.</p>
+        </header>
+
+        <div class="campo">
+          <label for="novo-interesse">Seus interesses</label>
+          <div class="entrada-interesse">
+            <input
+              id="novo-interesse"
+              class="input"
+              [formControl]="novoInteresse"
+              (keydown.enter)="adicionarInteresse($event)"
+              placeholder="Ex.: Python, acessibilidade, liderança"
+            />
+            <button type="button" class="btn btn-contorno" (click)="adicionarInteresse($event)">
+              Adicionar
+            </button>
+          </div>
+          @if (interesses().length) {
+            <ul class="lista-interesses" aria-label="Interesses adicionados">
+              @for (interesse of interesses(); track interesse) {
+                <li class="interesse">
+                  <span class="chip">{{ interesse }}</span>
+                  <button
+                    type="button"
+                    class="remover-interesse"
+                    [attr.aria-label]="'Remover interesse ' + interesse"
+                    (click)="removerInteresse(interesse)"
+                  >
+                    ×
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <small class="texto-apoio">Adicione um ou mais temas que sejam do seu interesse.</small>
+          }
+        </div>
+
+        <fieldset class="categorias">
+          <legend>Categorias favoritas</legend>
+          <p class="texto-apoio">
+            Selecione as categorias que você gostaria de ver nas recomendações.
+          </p>
+          <div class="categorias-grade">
+            @for (categoria of categoriasDisponiveis(); track categoria; let i = $index) {
+              <label
+                class="categoria"
+                [class.selecionada]="categoriasFavoritas().includes(categoria)"
+              >
+                <input
+                  type="checkbox"
+                  [id]="'categoria-' + i"
+                  [checked]="categoriasFavoritas().includes(categoria)"
+                  (change)="alternarCategoria(categoria)"
+                />
+                <span>{{ categoria }}</span>
+              </label>
+            }
+          </div>
+        </fieldset>
+      </section>
+
+      <div class="acoes">
+        <button type="submit" class="btn btn-primario" [disabled]="salvando()">
+          {{ salvando() ? 'Salvando…' : 'Salvar alterações' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

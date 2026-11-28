@@ -129,6 +129,20 @@ export class AuthService {
     return usuario ? HOME_POR_PERFIL[usuario.perfil] : '/login';
   }
 
+  atualizarNomeUsuarioAtual(nome: string): boolean {
+    const sessao = this.sessao();
+    if (!sessao) return false;
+
+    this.iniciarSessao(
+      {
+        ...sessao,
+        usuario: { ...sessao.usuario, nome },
+      },
+      true,
+    );
+    return true;
+  }
+
   private iniciarSessao(sessao: Sessao, persistir: boolean): void {
     this.sessao.set(sessao);
     if (persistir) this.storage.salvar(sessao);
