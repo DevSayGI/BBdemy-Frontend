@@ -97,7 +97,8 @@ describe('StatusCursoComponent (FE-12)', () => {
     const { el } = montarStatus(() => of(CURSO), 'u1', 'enviado');
     expect(el.textContent).toContain('entrou na fila da curadoria');
     const links = Array.from(el.querySelectorAll('.acoes a')).map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['/professor/cursos/p2/editar', '/professor/cursos/p2/forum']);
+    expect(links).toEqual(['/professor/cursos/p2/editar']);
+    expect(links).not.toContain('/professor/cursos/p2/forum');
   });
 
   it('quem não é o autor não vê o status', () => {
