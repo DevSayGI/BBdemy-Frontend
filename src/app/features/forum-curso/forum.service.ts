@@ -6,10 +6,10 @@
 //   GET  /cursos/{id}/forum/topicos                      lista        POST   mesmo caminho   cria
 //   (um tópico só é aberto a partir da lista)                         PUT    /topicos/{t}    edita
 //   DELETE /cursos/{id}/forum/topicos/{t}                exclui
-//   PUT  /cursos/{id}/forum/topicos/{t}/resolvido        { resolvido }
+//   PATCH  /cursos/{id}/forum/topicos/{t}/resolvido        { resolvido }
 //   POST /cursos/{id}/forum/topicos/{t}/respostas        { texto }
 //   PUT/DELETE /cursos/{id}/forum/topicos/{t}/respostas/{r}          edita / exclui
-//   PUT  /cursos/{id}/forum/topicos/{t}/respostas/{r}/oficial        { oficial }
+//   PATCH  /cursos/{id}/forum/topicos/{t}/respostas/{r}/oficial        { oficial }
 // As permissões valem no servidor; a tela só esconde o que a pessoa não pode fazer.
 
 import { isPlatformBrowser } from '@angular/common';
@@ -149,7 +149,7 @@ export class ForumService {
   alternarResolvido(cursoId: string, topicoId: string): Observable<Topico> {
     if (!SIMULACAO_GESTAO.forum) {
       return this.obter(cursoId, topicoId).pipe(
-        switchMap((t) => this.http.put<Topico>(`${this.topico(cursoId, topicoId)}/resolvido`, { resolvido: !t.resolvido })),
+        switchMap((t) => this.http.patch<Topico>(`${this.topico(cursoId, topicoId)}/resolvido`, { resolvido: !t.resolvido })),
       );
     }
     return this.alterar(cursoId, topicoId, (t) => {
@@ -164,7 +164,7 @@ export class ForumService {
       return this.obter(cursoId, topicoId).pipe(
         switchMap((t) => {
           const jaEra = t.respostas.find((r) => r.id === respostaId)?.oficial ?? false;
-          return this.http.put<Topico>(`${this.resposta(cursoId, topicoId, respostaId)}/oficial`, { oficial: !jaEra });
+          return this.http.patch<Topico>(`${this.resposta(cursoId, topicoId, respostaId)}/oficial`, { oficial: !jaEra });
         }),
       );
     }
