@@ -25,7 +25,14 @@ const CURSO: CursoDetalhe = {
 type Registrar = (c: CursoDetalhe, aulaId: string, concluir?: boolean) => Observable<ProgressoCurso>;
 
 function montar(
-  opcoes: { curso?: Observable<CursoDetalhe>; aula?: string; registrar?: Registrar } = {},
+  opcoes: {
+    curso?: Observable<CursoDetalhe>;
+    aula?: string;
+    progresso?: (curso: CursoDetalhe) => Observable<ProgressoCurso>;
+    registrar?: Registrar;
+    avaliarCurso?: (cursoId: string, nota: number) => Observable<void>;
+    cursoAvaliado?: (cursoId: string) => Observable<boolean>;
+  } = {},
 ) {
   let concluidas: string[] = [];
   const registrar = vi.fn<Registrar>(
@@ -36,13 +43,21 @@ function montar(
       }),
   );
   const iniciar = vi.fn(() => of(undefined));
+  const avaliarCurso = vi.fn(opcoes.avaliarCurso ?? (() => of(undefined)));
+  const cursoAvaliado = vi.fn(opcoes.cursoAvaliado ?? (() => of(false)));
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       { provide: CursoDataService, useValue: { obter: () => opcoes.curso ?? of(CURSO), iniciar } },
       {
         provide: AprendizadoService,
-        useValue: { demonstracao: false, progresso: (c: CursoDetalhe) => of(calcularProgresso(c)), registrar },
+        useValue: {
+          demonstracao: false,
+          progresso: opcoes.progresso ?? ((c: CursoDetalhe) => of(calcularProgresso(c))),
+          registrar,
+          avaliarCurso,
+          cursoAvaliado,
+        },
       },
     ],
   });
@@ -58,7 +73,7 @@ function montar(
     fixture.detectChanges();
   };
   const aulaAtual = () => el.querySelector('.player-info h2')?.textContent?.trim();
-  return { fixture, el, registrar, iniciar, clicar, aulaAtual };
+  return { fixture, el, registrar, avaliarCurso, cursoAvaliado, iniciar, clicar, aulaAtual };
 }
 
 describe('PlayerComponent (FE-13 e FE-14)', () => {
@@ -82,6 +97,81 @@ describe('PlayerComponent (FE-13 e FE-14)', () => {
     expect(progresso).toContain('50%');
     expect(progresso).toContain('Próxima aula: Primeiro script');
     expect(el.textContent).toContain('✓ Aula concluída');
+  });
+
+  it('abre a avaliação após a última aula e envia a nota escolhida', () => {
+    const curso = { ...CURSO, aulas: [CURSO.aulas[0]] };
+    const { fixture, el, clicar, avaliarCurso } = montar({ curso: of(curso) });
+
+    clicar('Marcar como concluída');
+    expect(el.querySelector('[role="dialog"]')).not.toBeNull();
+
+    const notaEscolhida = el.querySelector<HTMLButtonElement>('button[aria-label="5 estrelas"]')!;
+    notaEscolhida.click();
+    fixture.detectChanges();
+    expect(notaEscolhida.classList.contains('selecionada')).toBe(true);
+    clicar('Enviar avaliação');
+
+    expect(avaliarCurso).toHaveBeenCalledWith('m1', 5);
+    expect(el.textContent).toContain('Obrigado pela avaliação!');
+  });
+
+  it('permite adiar e reabrir a avaliação enquanto o curso concluído não foi avaliado', () => {
+    const curso = { ...CURSO, aulas: [CURSO.aulas[0]] };
+    const { el, clicar, cursoAvaliado } = montar({ curso: of(curso) });
+
+    clicar('Marcar como concluída');
+    expect(el.querySelector('[role="dialog"]')).not.toBeNull();
+    clicar('Agora não');
+
+    expect(cursoAvaliado).toHaveBeenCalledWith('m1');
+    expect(el.textContent).toContain('Avaliar curso');
+    clicar('Avaliar curso');
+    expect(el.querySelector('[role="dialog"]')).not.toBeNull();
+  });
+
+  it('oculta a ação para avaliar depois que a avaliação é enviada', () => {
+    const curso = { ...CURSO, aulas: [CURSO.aulas[0]] };
+    const { fixture, el, clicar } = montar({ curso: of(curso) });
+
+    clicar('Marcar como concluída');
+    el.querySelector<HTMLButtonElement>('button[aria-label="5 estrelas"]')!.click();
+    fixture.detectChanges();
+    clicar('Enviar avaliação');
+    clicar('Fechar');
+
+    expect(el.querySelector('button')?.textContent).not.toContain('Avaliar curso');
+    expect(el.textContent).not.toContain('Avaliar curso');
+  });
+
+  it('não oferece nova avaliação ao reabrir um curso já avaliado', () => {
+    const curso = { ...CURSO, aulas: [CURSO.aulas[0]] };
+    const completo = calcularProgresso(curso, {
+      ...calcularProgresso(curso),
+      aulasConcluidas: ['a1'],
+      ultimaAulaId: 'a1',
+    });
+    const { el, cursoAvaliado } = montar({
+      curso: of(curso),
+      progresso: () => of(completo),
+      registrar: () => of(completo),
+      cursoAvaliado: () => of(true),
+    });
+
+    expect(cursoAvaliado).toHaveBeenCalledWith('m1');
+    expect(el.textContent).not.toContain('Avaliar curso');
+    expect(el.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it('fecha a avaliação com Escape', () => {
+    const curso = { ...CURSO, aulas: [CURSO.aulas[0]] };
+    const { fixture, el, clicar } = montar({ curso: of(curso) });
+    clicar('Marcar como concluída');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+
+    expect(el.querySelector('[role="dialog"]')).toBeNull();
   });
 
   it('navega entre as aulas com anterior e próxima', () => {

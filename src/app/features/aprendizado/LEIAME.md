@@ -2,7 +2,7 @@
 
 | Arquivo | Task | O que faz |
 |---|---|---|
-| `player.component.*` | FE-13 | Sala de aula em `/aluno/cursos/:id/aulas`: vídeo (arquivo, YouTube ou Vimeo), módulos, resumo, materiais, anterior/próxima e "Marcar como concluída" |
+| `player.component.*` | FE-13 | Sala de aula em `/aluno/cursos/:id/aulas`: vídeo (arquivo, YouTube ou Vimeo), módulos, resumo, materiais, anterior/próxima, conclusão das aulas e avaliação do curso ao atingir 100% ou depois, pelo botão **Avaliar curso** |
 | `progresso.component.ts` | FE-14 | Percentual, aulas concluídas e restantes, módulo atual e próxima aula |
 | `acompanhamento.component.*` | FE-15 | `/aluno/meus-cursos` e `/aluno/acompanhamento`: cursos com progresso, filtros e "continuar de onde parei" |
 | `recomendacoes.component.ts` | FE-16/17/18 | Cursos recomendados com o motivo, botões **Foi útil / Não ajudou** em cada card (FE-17) e aviso + cursos em destaque quando não há dados ou a IA/servidor está fora (FE-18). Aparece na Home e no acompanhamento do aluno |
@@ -13,7 +13,8 @@
 1. Entre como `aluno@bbdemy.com` (senha na tela de login, modo demonstração).
 2. No catálogo, abra um curso e clique em **Iniciar curso**.
 3. Na sala de aula, troque de aula, veja resumo e materiais e marque aulas como concluídas.
-4. Abra **Meus cursos** ou **Meu progresso** para ver o histórico e retomar o curso.
+4. Ao concluir a última aula, avalie o curso de 1 a 5 estrelas ou escolha "Agora não". Para avaliar depois, abra o curso concluído em **Meus cursos** e use **Avaliar curso** na sala de aula. No modo real, a nota é enviada para `POST /cursos/:id/avaliacoes`.
+5. Abra **Meus cursos** ou **Meu progresso** para ver o histórico e retomar o curso. O botão de avaliação deixa de aparecer depois que a nota é enviada.
 
 Com `USE_MOCK_API = true` o progresso fica salvo no `localStorage`, separado por usuário. O vídeo e os materiais de exemplo ficam em `public/videos` e `public/materiais`.
 
@@ -28,6 +29,7 @@ O back-end ainda não tem inscrição, progresso, histórico nem recomendações
 - `PUT /alunos/me/cursos/:id/progresso`: corpo `{ aulaId, concluida }`, devolve o `ProgressoCurso` atualizado. `concluida: false` só registra o acesso; concluir de novo não duplica.
 - `GET /alunos/me/recomendacoes`: lista `{ id, titulo, categoria, motivo }`.
 - `POST /cursos/:id/inscricoes`: inscrição (também usada pela página do curso). A sala de aula chama esse endpoint quando `GET /cursos/:id` não traz `iniciado: true`, então ele deve aceitar ser chamado de novo para quem já está inscrito.
+- `GET /cursos/:id/avaliacoes/minha`: retorna `{ "avaliado": true|false }` para o usuário autenticado. O player consulta essa rota ao abrir um curso concluído para mostrar **Avaliar curso** apenas quando ainda não existe uma avaliação.
 
 Exemplo de `ProgressoCurso`:
 

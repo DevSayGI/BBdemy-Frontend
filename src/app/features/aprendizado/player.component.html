@@ -152,7 +152,23 @@
       </div>
       <aside class="lateral">
         @if (progresso(); as p) {
-          <section class="card"><app-progresso [progresso]="p" /></section>
+          <section class="card">
+            <app-progresso [progresso]="p" />
+            @if (p.percentual >= 100 && !cursoJaAvaliado()) {
+              @if (verificandoAvaliacao()) {
+                <p class="texto" role="status">Verificando sua avaliação…</p>
+              } @else if (erroVerificacaoAvaliacao()) {
+                <p class="alerta alerta-erro" role="alert">{{ erroVerificacaoAvaliacao() }}</p>
+                <button class="btn btn-contorno" (click)="consultarAvaliacao(c.id)">
+                  Tentar novamente
+                </button>
+              } @else if (avaliacaoVerificada()) {
+                <button class="btn btn-destaque" (click)="abrirModalAvaliacao()">
+                  Avaliar curso
+                </button>
+              }
+            }
+          </section>
         }
         <section class="card conteudo">
           <h2>Conteúdo do curso</h2>
@@ -185,6 +201,78 @@
           }
         </section>
       </aside>
+    </div>
+  }
+
+  @if (modalAvaliacao()) {
+    <div
+      class="avaliacao-overlay"
+      role="presentation"
+      (click)="fecharModalAvaliacao()"
+      (keydown.escape)="fecharModalAvaliacao()"
+    >
+      <section
+        class="card avaliacao-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-avaliacao-curso"
+        aria-describedby="descricao-avaliacao-curso"
+        tabindex="-1"
+        (click)="$event.stopPropagation()"
+      >
+        @if (avaliacaoEnviada()) {
+          <h2 id="titulo-avaliacao-curso">Obrigado pela avaliação!</h2>
+          <p id="descricao-avaliacao-curso" class="alerta alerta-info" role="status">
+            Sua opinião ajuda a melhorar este curso.
+          </p>
+          <button type="button" class="btn btn-primario" (click)="fecharModalAvaliacao()">
+            Fechar
+          </button>
+        } @else {
+          <span class="eyebrow">CURSO CONCLUÍDO</span>
+          <h2 id="titulo-avaliacao-curso">Como você avalia {{ curso()?.titulo }}?</h2>
+          <p id="descricao-avaliacao-curso">
+            Escolha uma nota de 1 a 5 para compartilhar sua experiência.
+          </p>
+          <div class="avaliacao-notas" role="group" aria-label="Nota do curso de 1 a 5">
+            @for (valor of [1, 2, 3, 4, 5]; track valor) {
+              <button
+                type="button"
+                class="btn btn-contorno avaliacao-nota"
+                [class.selecionada]="notaAvaliacao() === valor"
+                [attr.autofocus]="valor === 1 ? '' : null"
+                [attr.aria-label]="valor + (valor === 1 ? ' estrela' : ' estrelas')"
+                [attr.aria-pressed]="notaAvaliacao() === valor"
+                [disabled]="enviandoAvaliacao()"
+                (click)="notaAvaliacao.set(valor)"
+              >
+                ★ <span>{{ valor }}</span>
+              </button>
+            }
+          </div>
+          @if (erroAvaliacao()) {
+            <p class="alerta alerta-erro" role="alert">{{ erroAvaliacao() }}</p>
+          }
+          <div class="acoes">
+            <button
+              type="button"
+              class="btn btn-contorno"
+              [disabled]="enviandoAvaliacao()"
+              (click)="fecharModalAvaliacao()"
+            >
+              Agora não
+            </button>
+            <button
+              type="button"
+              class="btn btn-primario"
+              [disabled]="notaAvaliacao() === 0 || enviandoAvaliacao()"
+              (click)="enviarAvaliacao()"
+            >
+              {{ enviandoAvaliacao() ? 'Enviando…' : 'Enviar avaliação' }}
+            </button>
+          </div>
+        }
+      </section>
     </div>
   }
 </section>

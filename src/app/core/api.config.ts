@@ -1,12 +1,12 @@
 /**
  * Configuração de integração com o backend.
  *
- * USE_MOCK_API = true  -> login, Homes e gestão de usuários usam dados simulados.
+ * USE_MOCK_API = true  -> login, perfil, Homes e gestão usam dados simulados.
  * USE_MOCK_API = false -> chamadas reais para API_URL.
  */
 export const API_URL = 'http://localhost:8080';
 
-export const USE_MOCK_API = true;
+export const USE_MOCK_API = false;
 
 /**
  * URL de início do fluxo SSO corporativo (LDAP/SSO).

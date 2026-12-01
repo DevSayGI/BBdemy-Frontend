@@ -52,6 +52,25 @@ describe('Contrato real de aprendizado', () => {
     req.flush(resposta);
     expect(recebido?.percentual).toBe(37);
   });
+  it('envia a nota do curso para o endpoint de avaliações', () => {
+    let concluido = false;
+    dados.avaliarCurso('curso1', 5).subscribe(() => (concluido = true));
+
+    const req = http.expectOne('http://localhost:8080/cursos/curso1/avaliacoes');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ nota: 5 });
+    req.flush({});
+    expect(concluido).toBe(true);
+  });
+  it('consulta se o aluno já avaliou o curso', () => {
+    let avaliado: boolean | undefined;
+    dados.cursoAvaliado('curso1').subscribe((resposta) => (avaliado = resposta));
+
+    const req = http.expectOne('http://localhost:8080/cursos/curso1/avaliacoes/minha');
+    expect(req.request.method).toBe('GET');
+    req.flush({ avaliado: true });
+    expect(avaliado).toBe(true);
+  });
   it('propaga falhas sem substituir por progresso simulado', () => {
     let falhou = false;
     dados.progresso(curso).subscribe({ error: () => (falhou = true) });

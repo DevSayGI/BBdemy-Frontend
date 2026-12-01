@@ -75,6 +75,25 @@ export class AprendizadoService {
       return of(progresso);
     });
   }
+  avaliarCurso(cursoId: string, nota: number): Observable<void> {
+    if (this.demonstracao)
+      return defer(() => {
+        this.salvarAvaliacoes({ ...this.lerAvaliacoes(), [cursoId]: nota });
+        return of(undefined).pipe(delay(250));
+      });
+    return this.http
+      .post<unknown>(`${API_URL}/cursos/${encodeURIComponent(cursoId)}/avaliacoes`, { nota })
+      .pipe(map(() => undefined));
+  }
+  cursoAvaliado(cursoId: string): Observable<boolean> {
+    if (!this.demonstracao)
+      return this.http
+        .get<{ avaliado: boolean }>(
+          `${API_URL}/cursos/${encodeURIComponent(cursoId)}/avaliacoes/minha`,
+        )
+        .pipe(map((resposta) => resposta.avaliado));
+    return defer(() => of(Boolean(this.lerAvaliacoes()[cursoId])));
+  }
   historico(): Observable<CursoAprendizado[]> {
     if (!this.demonstracao) return this.http.get<CursoAprendizado[]>(`${API_URL}/alunos/me/cursos`);
     return defer(() => {
@@ -230,6 +249,24 @@ export class AprendizadoService {
       if (this.browser) localStorage.setItem(this.chaveVotos(), JSON.stringify(votos));
     } catch {
       /* sem storage: o voto vale só até recarregar a página */
+    }
+  }
+  private chaveAvaliacoes(): string {
+    return `bbdemy.avaliacoes.v1.${this.auth.usuario()?.id ?? 'anonimo'}`;
+  }
+  private lerAvaliacoes(): Record<string, number> {
+    try {
+      const valor = this.browser ? JSON.parse(localStorage.getItem(this.chaveAvaliacoes()) ?? '{}') : {};
+      return valor && typeof valor === 'object' && !Array.isArray(valor) ? valor : {};
+    } catch {
+      return {};
+    }
+  }
+  private salvarAvaliacoes(avaliacoes: Record<string, number>): void {
+    try {
+      if (this.browser) localStorage.setItem(this.chaveAvaliacoes(), JSON.stringify(avaliacoes));
+    } catch {
+      /* sem storage: a avaliação vale só até recarregar a página */
     }
   }
 }

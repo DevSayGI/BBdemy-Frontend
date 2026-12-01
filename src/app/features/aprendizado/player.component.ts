@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, HostListener, computed, inject, input, signal } from '@angular/core';
 import { toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -69,6 +69,15 @@ export class PlayerComponent {
   protected readonly carregando = signal(true);
   protected readonly erro = signal('');
   protected readonly salvando = signal(false);
+  protected readonly modalAvaliacao = signal(false);
+  protected readonly notaAvaliacao = signal(0);
+  protected readonly enviandoAvaliacao = signal(false);
+  protected readonly erroAvaliacao = signal('');
+  protected readonly avaliacaoEnviada = signal(false);
+  protected readonly cursoJaAvaliado = signal(false);
+  protected readonly verificandoAvaliacao = signal(false);
+  protected readonly avaliacaoVerificada = signal(false);
+  protected readonly erroVerificacaoAvaliacao = signal('');
   protected readonly falhaVideo = signal(false);
   protected readonly aba = signal<'resumo' | 'materiais'>('resumo');
   protected readonly indice = computed(
@@ -93,6 +102,7 @@ export class PlayerComponent {
   protected readonly seguro = urlSegura;
   protected readonly rotuloMaterial = ROTULO_MATERIAL;
   private ultimaConclusao = false;
+  private consultaAvaliacaoId = 0;
   protected readonly concluida = computed(
     () => this.progresso()?.aulasConcluidas.includes(this.atual()?.id ?? '') ?? false,
   );
@@ -100,11 +110,17 @@ export class PlayerComponent {
     toObservable(this.id)
       .pipe(
         tap(() => {
+          this.consultaAvaliacaoId++;
           this.carregando.set(true);
           this.erro.set('');
           this.curso.set(null);
           this.atual.set(null);
           this.progresso.set(null);
+          this.modalAvaliacao.set(false);
+          this.cursoJaAvaliado.set(false);
+          this.verificandoAvaliacao.set(false);
+          this.avaliacaoVerificada.set(false);
+          this.erroVerificacaoAvaliacao.set('');
         }),
         switchMap((id) =>
           this.cursos.obter(id).pipe(
@@ -139,6 +155,7 @@ export class PlayerComponent {
         this.curso.set(curso);
         this.progresso.set(progresso);
         this.carregando.set(false);
+        if (progresso.percentual >= 100) this.consultarAvaliacao(curso.id);
         const aula =
           curso.aulas.find((a) => a.id === this.aula()) ??
           curso.aulas.find((a) => a.id === progresso.ultimaAulaId) ??
@@ -166,6 +183,7 @@ export class PlayerComponent {
     const curso = this.curso();
     const aula = this.atual();
     if (!curso || !aula || this.salvando()) return;
+    const progressoAnterior = this.progresso()?.percentual ?? 0;
     this.ultimaConclusao = concluir;
     this.salvando.set(true);
     this.erro.set('');
@@ -173,10 +191,83 @@ export class PlayerComponent {
       next: (p) => {
         this.progresso.set(p);
         this.salvando.set(false);
+        if (concluir && progressoAnterior < 100 && p.percentual >= 100) {
+          this.consultarAvaliacao(curso.id);
+          this.abrirModalAvaliacao();
+        }
       },
       error: () => {
         this.salvando.set(false);
         this.erro.set('Não foi possível salvar seu progresso. Tente novamente.');
+      },
+    });
+  }
+
+  protected fecharModalAvaliacao(): void {
+    if (!this.enviandoAvaliacao()) this.modalAvaliacao.set(false);
+  }
+
+  protected abrirModalAvaliacao(): void {
+    this.notaAvaliacao.set(0);
+    this.erroAvaliacao.set('');
+    this.avaliacaoEnviada.set(false);
+    this.modalAvaliacao.set(true);
+  }
+
+  protected consultarAvaliacao(cursoId: string): void {
+    const consultaId = ++this.consultaAvaliacaoId;
+    this.verificandoAvaliacao.set(true);
+    this.avaliacaoVerificada.set(false);
+    this.erroVerificacaoAvaliacao.set('');
+    this.dados.cursoAvaliado(cursoId).subscribe({
+      next: (avaliado) => {
+        if (consultaId !== this.consultaAvaliacaoId) return;
+        if (this.avaliacaoEnviada() || this.cursoJaAvaliado()) return;
+        this.cursoJaAvaliado.set(avaliado);
+        this.verificandoAvaliacao.set(false);
+        this.avaliacaoVerificada.set(true);
+        if (avaliado) this.modalAvaliacao.set(false);
+      },
+      error: () => {
+        if (consultaId !== this.consultaAvaliacaoId) return;
+        this.verificandoAvaliacao.set(false);
+        this.erroVerificacaoAvaliacao.set('Não foi possível verificar sua avaliação.');
+      },
+    });
+  }
+
+  @HostListener('document:keydown.escape')
+  protected fecharModalComEscape(): void {
+    this.fecharModalAvaliacao();
+  }
+
+  protected enviarAvaliacao(): void {
+    const curso = this.curso();
+    const nota = this.notaAvaliacao();
+    if (!curso || nota < 1 || nota > 5 || this.enviandoAvaliacao()) return;
+
+    this.enviandoAvaliacao.set(true);
+    this.erroAvaliacao.set('');
+    this.dados.avaliarCurso(curso.id, nota).subscribe({
+      next: () => {
+        this.enviandoAvaliacao.set(false);
+        this.avaliacaoEnviada.set(true);
+        this.cursoJaAvaliado.set(true);
+        this.verificandoAvaliacao.set(false);
+        this.avaliacaoVerificada.set(true);
+      },
+      error: (erro: unknown) => {
+        this.enviandoAvaliacao.set(false);
+        if (erro instanceof HttpErrorResponse && erro.status === 409) {
+          this.cursoJaAvaliado.set(true);
+          this.verificandoAvaliacao.set(false);
+          this.avaliacaoVerificada.set(true);
+        }
+        this.erroAvaliacao.set(
+          erro instanceof HttpErrorResponse && erro.status === 409
+            ? 'Você já avaliou este curso.'
+            : 'Não foi possível enviar sua avaliação. Tente novamente.',
+        );
       },
     });
   }

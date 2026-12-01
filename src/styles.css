@@ -361,3 +361,35 @@ img {
 .capa-3 {
   background: linear-gradient(135deg, #1e3a8a, var(--cor-sucesso));
 }
+
+.avaliacao-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(7 20 48 / 68%);
+}
+.avaliacao-modal {
+  width: min(100%, 520px);
+  text-align: center;
+}
+.avaliacao-modal h2 {
+  color: var(--cor-azul);
+}
+.avaliacao-notas {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 20px 0;
+}
+.avaliacao-nota {
+  min-width: 48px;
+}
+.avaliacao-nota.selecionada {
+  border-color: var(--cor-amarelo);
+  background: var(--cor-amarelo);
+  color: var(--cor-azul-profundo);
+  box-shadow: 0 0 0 3px var(--sup-destaque);
+}
